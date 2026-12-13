@@ -76,6 +76,7 @@ export class Combat {
     }
     this.draw(HAND_SIZE);
     const ctx = this.ctx();
+    if (this.powers.crushing) this.living().forEach((e) => this.applyStatus(e, 'brine', this.powers.crushing));
     if (this.powers.springtide) {
       ctx.surge(this.powers.springtide);
       ctx.draw(1);

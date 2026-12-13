@@ -7,6 +7,7 @@ import { MAP_ROWS } from '../engine/map-gen.js';
 import { floorNumber } from '../engine/run.js';
 import { icon } from '../art/icons.js';
 import { isMuted } from '../audio/sfx.js';
+import { HEROES } from '../data/heroes.js';
 import { POTIONS, POTION_KEYS, POTION_SLOTS } from '../data/potions.js';
 
 /** A stoppered flask, tinted with the potion's colour. */
@@ -48,7 +49,7 @@ export function hudHtml(run, hpOverride = null) {
   const hp = hpOverride ?? run.hp;
   return `<div class="hud">
     <div class="hud-left">
-      <div class="hud-name">The Keeper</div>
+      <div class="hud-name">${HEROES[run.hero ?? 'keeper'].name}</div>
       <div class="hud-stat hp" data-tip="Hit points. At 0 the light goes out.">${icon('heart')}<b>${hp}</b>/${run.maxHp}</div>
       <div class="hud-stat gold" data-tip="Gold, for the drifting shops.">${icon('coin')}<b>${run.gold}</b></div>
       <div class="hud-relics ${run.relics.length > 4 ? 'tight' : ''}">${run.relics.map((id) => `<span class="relic" data-tip="<b>${RELICS[id].name}</b><br>${RELICS[id].text}">${icon(RELICS[id].glyph)}</span>`).join('')}</div>

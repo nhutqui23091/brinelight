@@ -3,7 +3,7 @@
 import { CARDS } from '../data/cards.js';
 import { restHeal } from '../engine/run.js';
 import { icon } from '../art/icons.js';
-import { keeperSvg } from '../art/enemy-art.js';
+import { heroSvg } from '../art/enemy-art.js';
 import { sfx } from '../audio/sfx.js';
 import { hudHtml } from './hud.js';
 
@@ -15,7 +15,7 @@ export function renderRest(app) {
     app.screenEl.innerHTML = `
       ${hudHtml(run)}
       <div class="rest-screen">
-        <div class="campfire">${keeperSvg('rest-keeper')}<div class="fire">${icon('rest')}</div></div>
+        <div class="campfire">${heroSvg(run.hero, 'rest-keeper')}<div class="fire">${icon('rest')}</div></div>
         <div class="room-title">A Campfire on the Rocks</div>
         <div class="room-sub">${done ?? 'Driftwood crackles. The fog keeps its distance, for now.'}</div>
         ${done ? '<button class="btn primary" data-leave>Set sail (Enter)</button>' : `<div class="rest-options">

@@ -178,3 +178,35 @@ export function keeperSvg(className = '') {
   </g>
 </svg>`;
 }
+
+/** The Salvage Diver: a brass helmet with a glowing porthole, a weighted suit, a harpoon. */
+export function diverSvg(className = '') {
+  return `<svg class="${className}" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="brass" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe09a"/><stop offset=".55" stop-color="#c8912e"/><stop offset="1" stop-color="#6a4410"/></radialGradient>
+    <linearGradient id="suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7d8c"/><stop offset="1" stop-color="#1d3842"/></linearGradient>
+    <radialGradient id="porthole" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#bffcff"/><stop offset="1" stop-color="#2aa6b8"/></radialGradient>
+  </defs>
+  <ellipse cx="96" cy="210" rx="58" ry="8" fill="#000" opacity=".35"/>
+  <path d="M158 210 L150 40" stroke="#8a6a3a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M150 40 l-8 14 l16 0Z" fill="#d6dde0"/>
+  <path d="M56 116 Q56 92 96 90 Q136 92 136 116 L144 204 H48Z" fill="url(#suit)"/>
+  <path d="M60 150 H132 M58 176 H136" stroke="#c8912e" stroke-width="5"/>
+  <path d="M132 120 Q150 110 152 96" stroke="#3d6876" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <circle cx="153" cy="94" r="9" fill="#2a4a55"/>
+  <rect x="62" y="84" width="68" height="14" rx="6" fill="#a8792a"/>
+  ${[70, 84, 98, 112, 124].map((x) => `<circle cx="${x}" cy="91" r="2.4" fill="#5a3a0a"/>`).join('')}
+  <circle cx="96" cy="56" r="36" fill="url(#brass)" stroke="#6a4410" stroke-width="3"/>
+  <circle cx="96" cy="58" r="17" fill="url(#porthole)" stroke="#6a4410" stroke-width="5" class="lamp-flicker"/>
+  <path d="M88 52 q4 -5 9 -3" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/>
+  <circle cx="62" cy="58" r="8" fill="url(#brass)" stroke="#6a4410" stroke-width="2"/>
+  <circle cx="130" cy="58" r="8" fill="url(#brass)" stroke="#6a4410" stroke-width="2"/>
+  <path d="M96 20 V10" stroke="#6a4410" stroke-width="5"/>
+  ${[0, 1, 2].map((i) => `<circle cx="${118 + i * 7}" cy="${26 - i * 12}" r="${3 + i}" fill="none" stroke="#bffcff" stroke-width="1.5" opacity=".6"/>`).join('')}
+</svg>`;
+}
+
+/** The portrait of whichever hero is sailing. */
+export function heroSvg(hero, className = '') {
+  return hero === 'diver' ? diverSvg(className) : keeperSvg(className);
+}

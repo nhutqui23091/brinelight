@@ -137,10 +137,11 @@ export function playScene(app, scene, seed) {
     }
     stillFloats(app, landed);
   } else if (scene === 'boss') {
-    // The last fight: the first seed whose autopilot reaches the Maelstrom Queen alive, a few rounds in.
+    // The last fight, played by the second hero, the Diver: the first seed whose autopilot reaches
+    // the Maelstrom Queen alive, a few rounds in.
     let run = null;
     for (let s = seed; s < seed + 400 && !run; s += 1) {
-      const r = autoSail(createRun(s), 32);
+      const r = autoSail(createRun(s, 0, 'diver'), 32);
       if (!r.over && r.act === 3 && r.pos && r.pos.row === 9) run = r;
     }
     app.run = run ?? sailedRun(seed, 6);

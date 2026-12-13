@@ -5,7 +5,7 @@ import { RELICS } from '../data/relics.js';
 import { ACT_NAMES } from '../data/enemies.js';
 import { deckSorted } from '../engine/run.js';
 import { icon } from '../art/icons.js';
-import { keeperSvg } from '../art/enemy-art.js';
+import { heroSvg } from '../art/enemy-art.js';
 import { cardHtml } from './card-view.js';
 import { STORMS, STORM_MAX, stormWon } from '../data/storms.js';
 
@@ -50,7 +50,7 @@ export function renderEnd(app) {
         <button class="btn primary" data-new>New voyage (Enter)</button>
       </div>
       <div class="end-right">
-        <div class="end-keeper">${keeperSvg(won ? '' : 'fallen')}</div>
+        <div class="end-keeper">${heroSvg(run.hero, won ? '' : 'fallen')}</div>
         <div class="end-deck-title">Final deck · ${deck.length} cards</div>
         <div class="end-deck${stacks.length > 15 ? ' dense' : ''}">${stacks.map((st) => `<div class="deck-stack${st.count > 1 ? ' many' : ''}">${cardHtml(st.card, { extraClass: 'mini' })}${st.count > 1 ? `<span class="stack-count">×${st.count}</span>` : ''}</div>`).join('')}</div>
       </div>

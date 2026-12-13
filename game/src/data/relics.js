@@ -7,6 +7,11 @@ export const RELICS = {
     text: 'At the end of each combat, heal 6 HP.',
     afterCombat: (run) => { run.hp = Math.min(run.maxHp, run.hp + 6); },
   },
+  brass_helmet: {
+    name: 'Brass Helmet', glyph: 'bell', rarity: 'starter',
+    text: 'At the start of each combat, apply 3 Brine to ALL enemies.',
+    combatStart: (ctx) => ctx.enemies().forEach((e) => ctx.apply(e, 'brine', 3)),
+  },
   brass_compass: {
     name: 'Brass Compass', glyph: 'compass', rarity: 'common',
     text: 'At the start of each combat, Surge 1.',

@@ -1,7 +1,8 @@
 // A whole run: the Keeper's HP, gold, deck and keepsakes, the act's sea chart, where the boat is,
 // and what each room hands out. Pure state and rules, saved as plain JSON between visits.
 
-import { CARDS, CARD_PRICE, RARITY_WEIGHTS, STARTER_DECK, cardName, cardsOfRarity } from '../data/cards.js';
+import { CARDS, CARD_PRICE, RARITY_WEIGHTS, cardName, cardsOfRarity } from '../data/cards.js';
+import { HEROES } from '../data/heroes.js';
 import { POTIONS, POTION_PRICE, rollPotion } from '../data/potions.js';
 import { ACT_COUNT, ENCOUNTERS } from '../data/enemies.js';
 import { EVENTS } from '../data/events.js';
@@ -17,17 +18,19 @@ export function syncCardUid(run) {
   cardUid = Math.max(cardUid, ...run.deck.map((c) => c.uid + 1));
 }
 
-export function createRun(seed, storm = 0) {
+export function createRun(seed, storm = 0, hero = 'keeper') {
   const rng = createRng(seed);
+  const h = HEROES[hero] ?? HEROES.keeper;
   const run = {
     seed,
     rngState: 0,
     act: 1,
-    hp: 80,
-    maxHp: 80,
+    hero: HEROES[hero] ? hero : 'keeper',
+    hp: h.hp,
+    maxHp: h.hp,
     gold: 99,
-    deck: STARTER_DECK.map((id) => newCard(id)),
-    relics: ['keepers_lantern'],
+    deck: h.deck.map((id) => newCard(id)),
+    relics: [h.relic],
     potions: [],
     storm,
     map: generateMap(rng),
@@ -91,7 +94,7 @@ export function rollCardChoices(run, weights, count = 3) {
   let guard = 0;
   while (picks.length < count && guard < 100) {
     guard += 1;
-    const id = rng.pick(cardsOfRarity(rng.weighted(weights)));
+    const id = rng.pick(cardsOfRarity(rng.weighted(weights), run.hero ?? 'keeper'));
     if (!picks.includes(id)) picks.push(id);
   }
   const result = picks.map((id) => ({ id, up: run.act > 1 && rng.chance(0.25) }));
@@ -191,7 +194,7 @@ export function eventApi(run) {
     loseMaxHp: (n) => { run.maxHp -= n; run.hp = Math.min(run.hp, run.maxHp); },
     randomRelic: () => { const id = rollRelic(run); addRelic(run, id); return id ? RELICS[id].name : 'nothing'; },
     addCard: (id) => addCard(run, id),
-    addRandomCard: (rarity) => { const rng = runRng(run); const id = rng.pick(cardsOfRarity(rarity)); rng.save(); addCard(run, id); return cardName(id, false); },
+    addRandomCard: (rarity) => { const rng = runRng(run); const id = rng.pick(cardsOfRarity(rarity, run.hero ?? 'keeper')); rng.save(); addCard(run, id); return cardName(id, false); },
     removeCard: (id) => { const i = run.deck.findIndex((c) => c.id === id); if (i < 0) return false; run.deck.splice(i, 1); return true; },
     upgradeRandom: () => {
       const rng = runRng(run);

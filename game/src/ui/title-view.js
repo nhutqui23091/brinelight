@@ -1,7 +1,9 @@
 // The title screen: the lighthouse at night, the game's name, New Voyage / Continue, and a short
 // primer on the Tide for first-time Keepers.
 
-import { keeperSvg } from '../art/enemy-art.js';
+import { heroSvg } from '../art/enemy-art.js';
+import { HEROES, HERO_IDS } from '../data/heroes.js';
+import { RELICS } from '../data/relics.js';
 import { icon } from '../art/icons.js';
 import { STORMS, stormUnlocked } from '../data/storms.js';
 
@@ -16,6 +18,19 @@ export function renderTitle(app) {
       <div class="storm-info"><div class="storm-name">Storm ${s.level} · ${s.name}</div><div class="storm-pips">${pips}</div><div class="storm-text">${s.level === 0 ? s.text : STORMS.slice(1, s.level + 1).map((x) => x.text).join(' ')}</div></div>
       <button class="storm-arrow" data-storm="1" ${app.storm >= unlocked ? 'disabled' : ''}>›</button>`;
   };
+  app.hero = HEROES[app.hero] ? app.hero : 'keeper';
+  const heroPicker = () => {
+    const h = HEROES[app.hero];
+    return `<div class="title-keeper">${heroSvg(app.hero)}</div>
+      <div class="hero-card">
+        <div class="hero-tabs">${HERO_IDS.map((id) => `<button class="hero-tab ${id === app.hero ? 'on' : ''}" data-hero="${id}">${HEROES[id].name}</button>`).join('')}</div>
+        <div class="hero-title">${h.title} · ${h.hp} HP</div>
+        <div class="hero-blurb">${h.blurb}</div>
+        <div class="hero-relic">Starts with <b>${RELICS[h.relic].name}</b>: ${RELICS[h.relic].text}</div>
+        <div class="hero-hint">H or click to switch hero</div>
+      </div>`;
+  };
+  const redrawHero = () => { app.screenEl.querySelector('.hero-pick').innerHTML = heroPicker(); };
   const redrawStorm = () => { app.screenEl.querySelector('.storm-picker').innerHTML = stormPicker(); };
   app.screenEl.innerHTML = `
     <div class="title-screen">
@@ -37,16 +52,19 @@ export function renderTitle(app) {
           <div>${icon('map')}<span>Chart a course through 3 acts and break the storm.</span></div>
         </div>
       </div>
-      <div class="title-keeper">${keeperSvg()}</div>
+      <div class="hero-pick">${heroPicker()}</div>
       <div class="title-foot">Mouse: drag cards onto foes · Keys: 1-0 pick a card, Enter play, E end turn, Q W R potions, D deck, M chart, S sound</div>
     </div>`;
   app.screenEl.onpointerdown = (ev) => {
+    const tab = ev.target.closest('[data-hero]');
+    if (tab) { app.hero = tab.dataset.hero; redrawHero(); return; }
     const arrow = ev.target.closest('[data-storm]');
     if (arrow && !arrow.disabled) { app.storm += Number(arrow.dataset.storm); redrawStorm(); return; }
     if (ev.target.closest('[data-new]')) app.newRun();
     else if (ev.target.closest('[data-continue]')) app.continueRun();
   };
   app.keyHandler = (ev) => {
+    if (ev.key === 'h' || ev.key === 'H') { app.hero = HERO_IDS[(HERO_IDS.indexOf(app.hero) + 1) % HERO_IDS.length]; redrawHero(); return; }
     if (ev.key === 'ArrowLeft' && app.storm > 0) { app.storm -= 1; redrawStorm(); return; }
     if (ev.key === 'ArrowRight' && app.storm < unlocked) { app.storm += 1; redrawStorm(); return; }
     if (ev.key === 'n' || ev.key === 'N') app.newRun();

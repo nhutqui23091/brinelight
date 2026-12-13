@@ -326,6 +326,58 @@ export const CARDS = {
     play: (ctx, c) => { ctx.energy(c.v.e); ctx.draw(c.v.d); },
   },
 
+  // ---------- the Diver's own cards (only the Diver finds these) ----------
+  spear_jab: {
+    name: 'Spear Jab', type: 'attack', cost: 1, rarity: 'starter', hero: 'diver', target: 'enemy', art: 'harpoon',
+    base: { dmg: 5, s: 1 }, up: { dmg: 7, s: 2 },
+    text: 'Deal {dmg} damage. Apply {s} Brine.',
+    play: (ctx, c) => { ctx.hit(ctx.target, c.v.dmg); ctx.apply(ctx.target, 'brine', c.v.s); },
+  },
+  bubble_screen: {
+    name: 'Bubble Screen', type: 'skill', cost: 1, rarity: 'common', hero: 'diver', target: 'all', art: 'drops',
+    base: { block: 5, s: 2 }, up: { block: 7, s: 3 },
+    text: 'Gain {block} Block. Apply {s} Brine to ALL enemies.',
+    play: (ctx, c) => { ctx.block(c.v.block); ctx.enemies().forEach((e) => ctx.apply(e, 'brine', c.v.s)); },
+  },
+  deep_breath: {
+    name: 'Deep Breath', type: 'skill', cost: 0, rarity: 'common', hero: 'diver', target: 'self', art: 'cloud',
+    base: { n: 1, block: 4 }, up: { n: 1, block: 7 },
+    text: 'Ebb {n}. Gain {block} Block.',
+    play: (ctx, c) => { ctx.ebb(c.v.n); ctx.block(c.v.block); },
+  },
+  toxic_bloom: {
+    name: 'Toxic Bloom', type: 'skill', cost: 1, rarity: 'uncommon', hero: 'diver', target: 'all', art: 'kelp',
+    base: { s: 3 }, up: { s: 4 },
+    text: 'Apply {s} Brine to ALL enemies. Low Tide: twice.',
+    play: (ctx, c) => { const n = low(ctx) ? 2 : 1; for (let i = 0; i < n; i += 1) ctx.enemies().forEach((e) => ctx.apply(e, 'brine', c.v.s)); },
+  },
+  pressure_spike: {
+    name: 'Pressure Spike', type: 'attack', cost: 1, rarity: 'uncommon', hero: 'diver', target: 'enemy', art: 'shard',
+    base: { dmg: 4, k: 1 }, up: { dmg: 6, k: 2 },
+    text: 'Deal {dmg} damage, +{k} for each Brine on the target.',
+    preview: (s, v) => ({ dmg: v.dmg + v.k * s.brine, hits: 1 }),
+    play: (ctx, c) => ctx.hit(ctx.target, c.v.dmg + c.v.k * ctx.status(ctx.target, 'brine')),
+  },
+  abyssal_lunge: {
+    name: 'Abyssal Lunge', type: 'attack', cost: 2, rarity: 'uncommon', hero: 'diver', target: 'enemy', art: 'harpoon',
+    base: { dmg: 9 }, up: { dmg: 12 },
+    text: 'Deal {dmg} damage. Low Tide: deal it twice.',
+    preview: (s, v) => ({ dmg: v.dmg, hits: s.tide <= LOW_TIDE ? 2 : 1 }),
+    play: (ctx, c) => { ctx.hit(ctx.target, c.v.dmg); if (low(ctx)) ctx.hit(ctx.target, c.v.dmg); },
+  },
+  crushing_depth: {
+    name: 'Crushing Depth', type: 'power', cost: 2, rarity: 'rare', hero: 'diver', target: 'self', art: 'anchor',
+    base: { s: 2 }, up: { s: 3 },
+    text: 'At the start of your turn, apply {s} Brine to ALL enemies.',
+    play: (ctx, c) => ctx.addPower('crushing', c.v.s),
+  },
+  red_tide: {
+    name: 'Red Tide', type: 'skill', cost: 2, rarity: 'rare', hero: 'diver', target: 'all', art: 'drop', exhaust: true, costUp: 1,
+    base: {}, up: {},
+    text: 'Double the Brine on ALL enemies. Exhaust.',
+    play: (ctx) => ctx.enemies().forEach((e) => ctx.apply(e, 'brine', ctx.status(e, 'brine'))),
+  },
+
   // ---------- curse (from events) ----------
   waterlogged: {
     name: 'Waterlogged', type: 'curse', cost: -1, rarity: 'curse', target: 'none', art: 'drop', unplayable: true,
@@ -362,6 +414,7 @@ export function cardName(id, upgraded) {
   return CARDS[id].name + (upgraded ? '+' : '');
 }
 
-export function cardsOfRarity(rarity) {
-  return Object.keys(CARDS).filter((id) => CARDS[id].rarity === rarity);
+export function cardsOfRarity(rarity, hero = 'keeper') {
+  // Shared cards plus the hero's own: a card marked for one hero never turns up for the other.
+  return Object.keys(CARDS).filter((id) => CARDS[id].rarity === rarity && (!CARDS[id].hero || CARDS[id].hero === hero));
 }

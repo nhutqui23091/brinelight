@@ -9,7 +9,8 @@ import { Combat } from '../engine/combat.js';
 import { STATUS_INFO } from '../engine/statuses.js';
 import { finishCombat, runRng } from '../engine/run.js';
 import { ROOM } from '../engine/map-gen.js';
-import { enemySvg, keeperSvg } from '../art/enemy-art.js';
+import { enemySvg, heroSvg } from '../art/enemy-art.js';
+import { HEROES } from '../data/heroes.js';
 import { icon, intentIcon } from '../art/icons.js';
 import { sfx } from '../audio/sfx.js';
 import { cardHtml } from './card-view.js';
@@ -161,9 +162,9 @@ export class CombatScreen {
         <div class="sea-sky"></div><div class="sea-moon"></div><div class="sea-far"></div><div class="sea-glint"></div><div class="sea-fog"></div><div class="sea-near"></div>
         ${tideGauge(c.tide)}
         <div class="unit keeper" data-unit="player">
-          <div class="portrait">${keeperSvg()}</div>
+          <div class="portrait">${heroSvg(this.run.hero)}</div>
           ${hpBar(p)}
-          <div class="unit-name">The Keeper</div>
+          <div class="unit-name">${HEROES[this.run.hero ?? 'keeper'].name}</div>
           <div class="statuses">${statusChips(p, c.powers)}</div>
         </div>
         <div class="enemies n${c.enemies.length}">${c.enemies.map((e) => this.enemyHtml(e)).join('')}</div>

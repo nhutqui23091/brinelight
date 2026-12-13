@@ -96,7 +96,7 @@ const app = {
   newRun(seed = null) {
     startDrone();
     const s = seed ?? seedFromString(`${Date.now()}:${Math.random()}`);
-    app.run = createRun(s, app.storm ?? 0);
+    app.run = createRun(s, app.storm ?? 0, app.hero ?? 'keeper');
     app.go('map');
   },
 
