@@ -111,3 +111,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .shake-strong { animation: shake .5s; animation-timing-function: cubic-bezier(.36, .07, .19, .97); }
 @keyframes shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-8px, 2px); } 40% { transform: translate(7px, -2px); } 60% { transform: translate(-5px, 1px); } 80% { transform: translate(3px, 0); } }
 body.shot *, body.shot *::before, body.shot *::after { animation-play-state: paused !important; transition: none !important; }
+
+/* Bottled Tides: three belt slots in the HUD. */
+.hud-potions { display: flex; gap: 3px; padding: 2px 6px; border-radius: 18px; background: #08161dcc; border: 1.5px solid #2f5566; }
+.potion-slot { width: 28px; height: 32px; display: grid; place-items: center; padding: 0; background: none; border: 0; cursor: pointer; transition: transform .15s; }
+.potion-slot.empty { cursor: default; }
+.potion-slot.empty::after { content: ''; width: 14px; height: 18px; border-radius: 7px 7px 8px 8px; border: 1.5px dashed #3e6676; }
+.potion-slot:not(.empty):hover { transform: translateY(-3px) scale(1.12); filter: drop-shadow(0 0 6px #ffe2a0aa); }
+.flask { width: 24px; height: 30px; filter: drop-shadow(0 2px 3px #0009); }
+.float-text.potion-text { font-family: var(--serif); font-size: 26px; color: #fff1c4; text-shadow: 0 0 14px #ffc861, 0 2px 4px #000; }
+/* Screenshot stills: the same float text, held in place instead of rising away. */
+.float-text.still { animation: none; opacity: 1; }
+.hud-relics.tight .relic + .relic { margin-left: -7px; }
+.hud-relics.tight .relic { box-shadow: -2px 0 6px #000a; }
+.hud-right .hud-potions { margin-right: 6px; }

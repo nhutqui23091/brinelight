@@ -95,7 +95,7 @@ const app = {
   newRun(seed = null) {
     startDrone();
     const s = seed ?? seedFromString(`${Date.now()}:${Math.random()}`);
-    app.run = createRun(s);
+    app.run = createRun(s, app.storm ?? 0);
     app.go('map');
   },
 
@@ -104,6 +104,7 @@ const app = {
     if (!run) return app.newRun();
     startDrone();
     app.run = run;
+    run.potions ??= [];
     syncCardUid(run);
     if (run.room) return app.openRoom(run.room);
     return app.go('map');
@@ -144,6 +145,13 @@ window.addEventListener('keydown', (ev) => {
 });
 
 stageEl.addEventListener('pointerdown', (ev) => {
+  const potion = ev.target.closest('[data-potion]');
+  if (potion && app.run) {
+    ev.stopPropagation();
+    if (app.combat) app.combat.usePotion(Number(potion.dataset.potion));
+    else sfx.deny();
+    return;
+  }
   const b = ev.target.closest('.hud-btn');
   if (!b || !app.run) return;
   ev.stopPropagation();

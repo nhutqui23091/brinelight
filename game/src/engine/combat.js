@@ -4,6 +4,7 @@
 // self-test drive the very same object without a view.
 
 import { CARDS, TIDE_MAX, cardCost, cardValues } from '../data/cards.js';
+import { POTIONS } from '../data/potions.js';
 import { ENEMIES } from '../data/enemies.js';
 import { RELICS } from '../data/relics.js';
 import { FADING, attackDamage, blockGain, statusOf } from './statuses.js';
@@ -38,8 +39,12 @@ export class Combat {
 
   makeEnemy(id) {
     const def = ENEMIES[id];
-    const hp = this.rng.int(def.hp[0], def.hp[1]);
-    return { uid: `e${this.nextUid++}`, id, name: def.name, art: def.art, hp, maxHp: hp, block: 0, status: { ...(def.startStatus ?? {}) }, turn: 0, move: null, dead: false, elite: !!def.elite, boss: !!def.boss };
+    const storm = this.run.storm ?? 0;
+    const rolled = this.rng.int(def.hp[0], def.hp[1]);
+    const hp = storm >= 1 ? Math.round(rolled * 1.1) : rolled;
+    const status = { ...(def.startStatus ?? {}) };
+    if (storm >= 2 && (def.elite || def.boss)) status.swell = (status.swell ?? 0) + 2;
+    return { uid: `e${this.nextUid++}`, id, name: def.name, art: def.art, hp, maxHp: hp, block: 0, status, turn: 0, move: null, dead: false, elite: !!def.elite, boss: !!def.boss };
   }
 
   // ---------- setup and turns ----------
@@ -60,6 +65,7 @@ export class Combat {
     this.player.block = 0;
     this.surgedThisTurn = false;
     this.attacksThisTurn = 0;
+    this.tidewrightUsed = 0;
     this.tideBellUsed = false;
     this.tickBrine(this.player);
     if (this.over) return;
@@ -191,6 +197,17 @@ export class Combat {
     return true;
   }
 
+  /** Drinks the potion in belt slot i: free, on your turn only. */
+  usePotion(i) {
+    const id = this.run.potions[i];
+    if (!id || this.over || this.phase !== 'player') return false;
+    this.run.potions.splice(i, 1);
+    this.emit({ type: 'potion', id });
+    POTIONS[id].use(this.ctx(null));
+    this.checkEnd();
+    return true;
+  }
+
   /**
    * How much HP a card would take off an enemy if played on it now (after Block), or null for a
    * card that deals no attack damage. Counts Swell, Brittle, Soaked, High Tide, the first-attack
@@ -200,11 +217,12 @@ export class Combat {
     const def = CARDS[card.id];
     if (def.type !== 'attack' || enemy.dead) return null;
     const v = cardValues(card.id, card.up);
-    let base = v.dmg;
-    let hits = 1;
-    if (card.id === 'anchor_drop') base = v.dmg + v.k * this.tide;
-    else if (card.id === 'cascade' || card.id === 'maelstrom') hits = this.tide;
-    else if (card.id === 'bilge_bash') base = this.player.block + v.x;
+    // A card with an unusual damage rule says how to read it (preview); the rest deal dmg once.
+    const shape = def.preview
+      ? def.preview({ tide: this.tide, block: this.player.block, brine: statusOf(enemy, 'brine') }, v)
+      : { dmg: v.dmg, hits: 1 };
+    const base = shape.dmg;
+    const hits = shape.hits;
     if (base === undefined) return null;
     let bonus = 0;
     if (!this.firstAttackUsed) for (const id of this.run.relics) bonus += RELICS[id]?.firstAttackBonus ?? 0;
@@ -219,6 +237,13 @@ export class Combat {
   hitsAll(card) {
     const def = CARDS[card.id];
     return def.target === 'all' || (card.id === 'breaker' && this.tide >= 4);
+  }
+
+  /** Tidewright: every Surge or Ebb draws, at most three times a turn. */
+  tidewrightDraw() {
+    if (!this.powers.tidewright || this.tidewrightUsed >= 3) return;
+    this.tidewrightUsed += 1;
+    this.draw(this.powers.tidewright);
   }
 
   draw(n) {
@@ -326,6 +351,7 @@ export class Combat {
       get tide() { return combat.tide; },
       get player() { return combat.player; },
       get surgedThisTurn() { return combat.surgedThisTurn; },
+      status: (t, key) => (t ? statusOf(t, key) : 0),
       target,
       enemies: () => combat.living(),
       hit: (t, dmg) => t && combat.attack(combat.player, t, dmg),
@@ -345,11 +371,13 @@ export class Combat {
         combat.setTide(combat.tide + n);
         combat.surgedThisTurn = true;
         if (combat.powers.highwater) combat.gainBlock(combat.player, combat.powers.highwater);
+        combat.tidewrightDraw();
       },
       ebb: (n) => {
         if (n <= 0) return;
         combat.setTide(combat.tide - n);
         if (combat.powers.deepcurrent) combat.living().forEach((e) => combat.attack(null, e, combat.powers.deepcurrent, true));
+        combat.tidewrightDraw();
       },
       addPower: (key, n) => { combat.powers[key] = (combat.powers[key] ?? 0) + n; },
     };

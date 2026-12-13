@@ -74,6 +74,7 @@ export const CARDS = {
     name: 'Bilge Bash', type: 'attack', cost: 1, rarity: 'common', target: 'enemy', art: 'barrel',
     base: { x: 0 }, up: { x: 4 },
     text: 'Deal damage equal to your Block (+{x}).',
+    preview: (s, v) => ({ dmg: s.block + v.x, hits: 1 }),
     play: (ctx, c) => ctx.hit(ctx.target, ctx.player.block + c.v.x),
   },
   tide_chart: {
@@ -107,6 +108,38 @@ export const CARDS = {
     play: (ctx, c) => { ctx.ebb(c.v.n); ctx.draw(c.v.d); },
   },
 
+  ebb_jab: {
+    name: 'Ebb Jab', type: 'attack', cost: 1, rarity: 'common', target: 'enemy', art: 'lash',
+    base: { dmg: 7, n: 1 }, up: { dmg: 10, n: 1 },
+    text: 'Deal {dmg} damage. Ebb {n}.',
+    play: (ctx, c) => { ctx.hit(ctx.target, c.v.dmg); ctx.ebb(c.v.n); },
+  },
+  tidepool_ward: {
+    name: 'Tidepool Ward', type: 'skill', cost: 1, rarity: 'common', target: 'self', art: 'drops',
+    base: { block: 5, n: 1 }, up: { block: 8, n: 1 },
+    text: 'Gain {block} Block. Surge {n}.',
+    play: (ctx, c) => { ctx.block(c.v.block); ctx.surge(c.v.n); },
+  },
+  keel_strike: {
+    name: 'Keel Strike', type: 'attack', cost: 2, rarity: 'common', target: 'enemy', art: 'keel',
+    base: { dmg: 7 }, up: { dmg: 9 },
+    text: 'Deal {dmg} damage twice.',
+    preview: (s, v) => ({ dmg: v.dmg, hits: 2 }),
+    play: (ctx, c) => { ctx.hit(ctx.target, c.v.dmg); ctx.hit(ctx.target, c.v.dmg); },
+  },
+  sea_spray: {
+    name: 'Sea Spray', type: 'attack', cost: 1, rarity: 'common', target: 'all', art: 'drops',
+    base: { dmg: 3, s: 1 }, up: { dmg: 5, s: 1 },
+    text: 'Deal {dmg} damage to ALL enemies. Apply {s} Brittle to ALL.',
+    play: (ctx, c) => { ctx.hitAll(c.v.dmg); ctx.enemies().forEach((e) => ctx.apply(e, 'brittle', c.v.s)); },
+  },
+  lantern_swing: {
+    name: 'Lantern Swing', type: 'attack', cost: 1, rarity: 'common', target: 'enemy', art: 'lantern',
+    base: { dmg: 7, d: 1 }, up: { dmg: 10, d: 1 },
+    text: 'Deal {dmg} damage. High Tide: draw {d} card.',
+    play: (ctx, c) => { ctx.hit(ctx.target, c.v.dmg); if (high(ctx)) ctx.draw(c.v.d); },
+  },
+
   // ---------- uncommon ----------
   breaker: {
     name: 'Breaker', type: 'attack', cost: 2, rarity: 'uncommon', target: 'enemy', art: 'wave',
@@ -118,12 +151,14 @@ export const CARDS = {
     name: 'Anchor Drop', type: 'attack', cost: 2, rarity: 'uncommon', target: 'enemy', art: 'anchor',
     base: { dmg: 5, k: 3 }, up: { dmg: 7, k: 4 },
     text: 'Deal {dmg} damage, +{k} for each point of Tide.',
+    preview: (s, v) => ({ dmg: v.dmg + v.k * s.tide, hits: 1 }),
     play: (ctx, c) => ctx.hit(ctx.target, c.v.dmg + c.v.k * ctx.tide),
   },
   cascade: {
     name: 'Cascade', type: 'attack', cost: 1, rarity: 'uncommon', target: 'enemy', art: 'drops',
     base: { dmg: 2 }, up: { dmg: 3 },
     text: 'Deal {dmg} damage once per point of Tide.',
+    preview: (s, v) => ({ dmg: v.dmg, hits: s.tide }),
     play: (ctx, c) => { for (let i = 0; i < ctx.tide; i += 1) ctx.hit(ctx.target, c.v.dmg); },
   },
   tidal_chain: {
@@ -187,6 +222,43 @@ export const CARDS = {
     play: (ctx, c) => ctx.apply(ctx.player, 'swell', c.v.n),
   },
 
+  rogue_wave: {
+    name: 'Rogue Wave', type: 'attack', cost: 2, rarity: 'uncommon', target: 'enemy', art: 'wave',
+    base: { dmg: 13, n: 2 }, up: { dmg: 17, n: 2 },
+    text: 'Deal {dmg} damage. Surge {n}.',
+    play: (ctx, c) => { ctx.hit(ctx.target, c.v.dmg); ctx.surge(c.v.n); },
+  },
+  slack_water: {
+    name: 'Slack Water', type: 'skill', cost: 1, rarity: 'uncommon', target: 'self', art: 'current',
+    base: { block: 6, d: 1 }, up: { block: 9, d: 2 },
+    text: 'Set the Tide to 3. Gain {block} Block. Draw {d}.',
+    play: (ctx, c) => { ctx.setTide(3); ctx.block(c.v.block); ctx.draw(c.v.d); },
+  },
+  salt_crust: {
+    name: 'Salt Crust', type: 'skill', cost: 1, rarity: 'uncommon', target: 'all', art: 'shard',
+    base: { block: 6, s: 1 }, up: { block: 9, s: 2 },
+    text: 'Gain {block} Block. Apply {s} Soaked to ALL enemies.',
+    play: (ctx, c) => { ctx.block(c.v.block); ctx.enemies().forEach((e) => ctx.apply(e, 'soaked', c.v.s)); },
+  },
+  drowning_grip: {
+    name: 'Drowning Grip', type: 'attack', cost: 1, rarity: 'uncommon', target: 'enemy', art: 'grip',
+    base: { dmg: 5 }, up: { dmg: 8 },
+    text: "Deal {dmg} damage. Double the target's Brine.",
+    play: (ctx, c) => { ctx.hit(ctx.target, c.v.dmg); ctx.apply(ctx.target, 'brine', ctx.status(ctx.target, 'brine')); },
+  },
+  flotsam: {
+    name: 'Flotsam', type: 'skill', cost: 0, rarity: 'uncommon', target: 'self', art: 'barrel', exhaust: true,
+    base: { e: 1, n: 1 }, up: { e: 2, n: 1 },
+    text: 'Gain {e} Energy. Ebb {n}. Exhaust.',
+    play: (ctx, c) => { ctx.energy(c.v.e); ctx.ebb(c.v.n); },
+  },
+  moonrise: {
+    name: 'Moonrise', type: 'power', cost: 1, rarity: 'uncommon', target: 'self', art: 'moon',
+    base: { n: 1, t: 2 }, up: { n: 2, t: 2 },
+    text: 'Gain {n} Swell. Surge {t}.',
+    play: (ctx, c) => { ctx.apply(ctx.player, 'swell', c.v.n); ctx.surge(c.v.t); },
+  },
+
   // ---------- rare ----------
   capsize: {
     name: 'Capsize', type: 'attack', cost: 2, rarity: 'rare', target: 'enemy', art: 'ship', exhaust: true,
@@ -199,6 +271,7 @@ export const CARDS = {
     name: 'Maelstrom', type: 'attack', cost: 2, rarity: 'rare', target: 'all', art: 'storm',
     base: { dmg: 3 }, up: { dmg: 4 },
     text: 'Deal {dmg} damage to ALL enemies once per point of Tide. Ebb all Tide.',
+    preview: (s, v) => ({ dmg: v.dmg, hits: s.tide }),
     play: (ctx, c) => { const t = ctx.tide; for (let i = 0; i < t; i += 1) ctx.hitAll(c.v.dmg); ctx.ebb(t); },
   },
   deep_current: {
@@ -224,6 +297,33 @@ export const CARDS = {
     base: { dmg: 14, n: 3 }, up: { dmg: 18, n: 3 },
     text: 'Surge {n}. Then deal {dmg} damage to ALL enemies.',
     play: (ctx, c) => { ctx.surge(c.v.n); ctx.hitAll(c.v.dmg); },
+  },
+
+  leviathan_call: {
+    name: "Leviathan's Call", type: 'attack', cost: 3, rarity: 'rare', target: 'enemy', art: 'tooth',
+    base: { dmg: 26 }, up: { dmg: 34 },
+    text: 'Deal {dmg} damage. Costs 1 less for every 2 points of Tide.',
+    costFn: (ctx, base) => Math.max(0, base - Math.floor(ctx.tide / 2)),
+    play: (ctx, c) => ctx.hit(ctx.target, c.v.dmg),
+  },
+  tidewright: {
+    name: 'Tidewright', type: 'power', cost: 2, rarity: 'rare', target: 'self', art: 'compass', costUp: 1,
+    base: { n: 1 }, up: { n: 1 },
+    text: 'Whenever you Surge or Ebb, draw {n} card (up to 3 a turn).',
+    play: (ctx, c) => ctx.addPower('tidewright', c.v.n),
+  },
+  drown: {
+    name: 'Drown', type: 'attack', cost: 2, rarity: 'rare', target: 'enemy', art: 'drop', exhaust: true,
+    base: { k: 3 }, up: { k: 4 },
+    text: "Deal {k} damage for each Brine on the target. Exhaust.",
+    preview: (s, v) => ({ dmg: v.k * s.brine, hits: 1 }),
+    play: (ctx, c) => ctx.hit(ctx.target, c.v.k * ctx.status(ctx.target, 'brine')),
+  },
+  black_pearl: {
+    name: 'Black Pearl', type: 'skill', cost: 0, rarity: 'rare', target: 'self', art: 'pearl', exhaust: true,
+    base: { e: 2, d: 2 }, up: { e: 3, d: 2 },
+    text: 'Gain {e} Energy. Draw {d} cards. Exhaust.',
+    play: (ctx, c) => { ctx.energy(c.v.e); ctx.draw(c.v.d); },
   },
 
   // ---------- curse (from events) ----------

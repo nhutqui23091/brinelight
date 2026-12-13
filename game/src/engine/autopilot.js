@@ -3,6 +3,7 @@
 // self-test (tools/selftest.mjs) uses it to play whole runs and check the rules hold together.
 
 import { CARDS } from '../data/cards.js';
+import { addPotion } from '../data/potions.js';
 import { Combat } from './combat.js';
 import { ROOM } from './map-gen.js';
 import { addCard, addRelic, advanceAct, combatRewards, encounterFor, eventApi, finishCombat, moveTo, nextChoices, pickEvent, restHeal, rollRelic, runRng } from './run.js';
@@ -54,6 +55,9 @@ export function playOneCard(combat) {
 export function autoFight(combat, maxTurns = 40) {
   combat.start();
   while (!combat.over && combat.turn < maxTurns) {
+    // Drink the belt when the fight turns dangerous: low HP, or a big foe on the board.
+    const danger = combat.player.hp < combat.player.maxHp * 0.45 || combat.living().some((e) => e.maxHp >= 100);
+    while (danger && combat.run.potions?.length && combat.usePotion(0));
     let guard = 0;
     while (!combat.over && guard < 12 && playOneCard(combat)) guard += 1;
     if (!combat.over) combat.runEnemyTurn();
@@ -75,6 +79,7 @@ export function autoRoom(run, node) {
     const rewards = combatRewards(run, kind);
     run.gold += rewards.gold;
     if (rewards.relic) addRelic(run, rewards.relic);
+    if (rewards.potion) addPotion(run, rewards.potion);
     const pick = [...rewards.cards].sort((a, b) => rank(b.id) - rank(a.id))[0];
     if (pick) addCard(run, pick.id, pick.up);
     if (kind === ROOM.boss) return advanceAct(run) && !run.over;

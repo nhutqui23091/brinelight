@@ -6,7 +6,8 @@ import { addCard, addRelic, shopStock } from '../engine/run.js';
 import { icon } from '../art/icons.js';
 import { sfx } from '../audio/sfx.js';
 import { cardHtml } from './card-view.js';
-import { hudHtml } from './hud.js';
+import { hudHtml, potionSvg } from './hud.js';
+import { POTIONS, POTION_SLOTS, addPotion } from '../data/potions.js';
 
 export function renderShop(app) {
   const run = app.run;
@@ -21,6 +22,7 @@ export function renderShop(app) {
           ${stock.cards.map((c, i) => `<div class="shop-slot ${c.sold ? 'sold' : ''}" data-buy-card="${i}">${cardHtml(c, { price: c.price, affordable: run.gold >= c.price })}</div>`).join('')}
         </div>
         <div class="shop-bottom">
+          ${stock.potions.map((p, i) => `<button class="shop-potion ${p.sold ? 'sold' : ''} ${run.gold < p.price ? 'poor' : ''}" data-buy-potion="${i}" data-tip="<b>${POTIONS[p.id].name}</b><br>${POTIONS[p.id].text}">${potionSvg(p.id)}<span>${POTIONS[p.id].name}</span><b>${icon('coin', 'coin-ico')}${p.price}</b></button>`).join('')}
           ${stock.relics.map((r, i) => `<button class="shop-relic ${r.sold ? 'sold' : ''} ${run.gold < r.price ? 'poor' : ''}" data-buy-relic="${i}" data-tip="${RELICS[r.id].text}">${icon(RELICS[r.id].glyph)}<span>${RELICS[r.id].name}<small>${RELICS[r.id].text}</small></span><b>${icon('coin', 'coin-ico')}${r.price}</b></button>`).join('')}
           <button class="shop-relic remove ${stock.removed ? 'sold' : ''} ${run.gold < stock.removePrice ? 'poor' : ''}" data-remove>${icon('fog')}<span>Card Removal<small>Remove one card from your deck.</small></span><b>${icon('coin', 'coin-ico')}${stock.removePrice}</b></button>
           <button class="btn primary" data-leave>Leave shop (Enter)</button>
@@ -44,6 +46,16 @@ export function renderShop(app) {
       if (!item.sold && pay(item.price)) {
         item.sold = true;
         addCard(run, item.id, item.up);
+      }
+      return draw();
+    }
+    const pb = ev.target.closest('[data-buy-potion]');
+    if (pb) {
+      const item = stock.potions[Number(pb.dataset.buyPotion)];
+      if (!item.sold && run.potions.length >= POTION_SLOTS) sfx.deny();
+      else if (!item.sold && pay(item.price)) {
+        item.sold = true;
+        addPotion(run, item.id);
       }
       return draw();
     }

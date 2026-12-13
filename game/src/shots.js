@@ -8,6 +8,7 @@ import { autoSail, playOneCard } from './engine/autopilot.js';
 import { ROOM } from './engine/map-gen.js';
 import { setInstant, stagePoint } from './ui/fx.js';
 import { CARDS } from './data/cards.js';
+import { STATUS_INFO } from './engine/statuses.js';
 
 function sailedRun(seed, floors) {
   return autoSail(createRun(seed), floors);
@@ -42,6 +43,46 @@ function coverScore(c) {
   return score;
 }
 
+/**
+ * A still frame of what the last play did: the real events it raised (hits, statuses, the Tide),
+ * pinned over the units as the float text the live game shows for a moment.
+ */
+function stillFloats(app, events) {
+  const layer = document.getElementById('fx');
+  const pin = (el, fy, text, cls, dx = 0) => {
+    if (!el) return;
+    const p = stagePoint(el.querySelector('.portrait') ?? el, 0.5, fy);
+    const f = document.createElement('div');
+    f.className = `float-text still ${cls}`;
+    f.textContent = text;
+    f.style.left = `${p.x + dx}px`;
+    f.style.top = `${p.y}px`;
+    layer.appendChild(f);
+  };
+  const unit = (uid) => app.screenEl.querySelector(`[data-unit="${uid}"]`);
+  // Hits on one unit add up into one number, as a multi-hit card reads at a glance.
+  const dealt = new Map();
+  for (const e of events) if (e.type === 'damage' && e.amount > 0) dealt.set(e.target, (dealt.get(e.target) ?? 0) + e.amount);
+  for (const [uid, total] of dealt) pin(unit(uid), 0.42, `-${total}`, uid === 'player' ? 'hurt' : 'dmg', 92);
+  for (const e of events) {
+    if (e.type === 'damage') continue;
+    else if (e.type === 'status' && e.n > 0) {
+      pin(unit(e.target), 0.62, `+${e.n} ${STATUS_INFO[e.key].name}`, `status-${STATUS_INFO[e.key].kind}`);
+    } else if (e.type === 'block') {
+      pin(unit(e.target ?? 'player'), 0.75, `+${e.amount} Block`, 'block-gain');
+    } else if (e.type === 'tide') {
+      const g = app.screenEl.querySelector('.tide-gauge');
+      const p = stagePoint(g, 0.5, 0.25);
+      const f = document.createElement('div');
+      f.className = `float-text still ${e.to > e.from ? 'surge' : 'ebb'}`;
+      f.textContent = e.to > e.from ? `Surge → ${e.to}` : `Ebb → ${e.to}`;
+      f.style.left = `${p.x + 95}px`;
+      f.style.top = `${p.y}px`;
+      layer.appendChild(f);
+    }
+  }
+}
+
 export function playScene(app, scene, seed) {
   setInstant(true);
   document.body.classList.add('shot');
@@ -63,12 +104,23 @@ export function playScene(app, scene, seed) {
     const c = screen.combat;
     openingTurns(c, true);
     screen.queue = [];
+    // The frame catches the Keeper mid-turn: one targeted card has just landed on the Siren.
+    const sweepFirst = c.hand.find((h) => c.hitsAll(h) && c.canPlay(h));
+    const opener = c.hand.find((h) => h !== sweepFirst && CARDS[h.id].target === 'enemy' && CARDS[h.id].type === 'attack'
+      && c.canPlay(h) && c.energy - c.costOf(h) >= (sweepFirst ? c.costOf(sweepFirst) : 1) && (c.previewDamage(h, c.living()[0])?.hp ?? 0) < c.living()[0].hp);
+    let landed = [];
+    if (opener) {
+      c.playCard(opener.uid, c.living()[0].uid);
+      landed = screen.queue;
+      screen.queue = [];
+    }
     const sweep = c.hand.find((h) => c.hitsAll(h) && c.canPlay(h) && c.previewDamage(h, c.living()[0]));
     if (sweep) {
       // Hovering a card that strikes every foe: its hit shown on each HP bar before it lands.
       screen.render();
       app.screenEl.querySelector(`.hand-slot[data-uid="${sweep.uid}"]`).classList.add('peek');
       screen.showPreview(sweep.uid);
+      stillFloats(app, landed);
       document.body.dataset.ready = '1';
       return;
     }
@@ -83,6 +135,7 @@ export function playScene(app, scene, seed) {
       target.classList.add('targeted');
       screen.showPreview(attack.uid);
     }
+    stillFloats(app, landed);
   } else if (scene === 'boss') {
     // The last fight: the first seed whose autopilot reaches Old Gloam alive, two rounds in.
     let run = null;

@@ -3,9 +3,20 @@
 
 import { keeperSvg } from '../art/enemy-art.js';
 import { icon } from '../art/icons.js';
+import { STORMS, stormUnlocked } from '../data/storms.js';
 
 export function renderTitle(app) {
   const hasSave = app.hasSave();
+  const unlocked = stormUnlocked();
+  app.storm = Math.min(app.storm ?? unlocked, unlocked);
+  const stormPicker = () => {
+    const s = STORMS[app.storm];
+    const pips = STORMS.map((x) => `<i class="${x.level <= app.storm ? 'on' : ''} ${x.level > unlocked ? 'locked' : ''}"></i>`).join('');
+    return `<button class="storm-arrow" data-storm="-1" ${app.storm <= 0 ? 'disabled' : ''}>‹</button>
+      <div class="storm-info"><div class="storm-name">Storm ${s.level} · ${s.name}</div><div class="storm-pips">${pips}</div><div class="storm-text">${s.level === 0 ? s.text : STORMS.slice(1, s.level + 1).map((x) => x.text).join(' ')}</div></div>
+      <button class="storm-arrow" data-storm="1" ${app.storm >= unlocked ? 'disabled' : ''}>›</button>`;
+  };
+  const redrawStorm = () => { app.screenEl.querySelector('.storm-picker').innerHTML = stormPicker(); };
   app.screenEl.innerHTML = `
     <div class="title-screen">
       <div class="sea-sky"></div><div class="sea-moon big"></div>
@@ -18,6 +29,7 @@ export function renderTitle(app) {
           ${hasSave ? '<button class="btn primary" data-continue>Continue voyage <small>(C)</small></button>' : ''}
           <button class="btn ${hasSave ? 'ghost' : 'primary'}" data-new>New voyage <small>(N)</small></button>
         </div>
+        <div class="storm-picker" data-tip="Storm levels: win a voyage to unlock the next, up to Storm 5. Each adds one rule to the ones below it. ← → to change.">${stormPicker()}</div>
         <div class="primer">
           <div>${icon('wave')}<span><b>Surge</b> and <b>Ebb</b> move the Tide from 0 to 6.</span></div>
           <div>${icon('attack')}<span><b>High Tide</b> (4+): your attacks hit 2 harder.</span></div>
@@ -26,13 +38,17 @@ export function renderTitle(app) {
         </div>
       </div>
       <div class="title-keeper">${keeperSvg()}</div>
-      <div class="title-foot">Mouse: drag cards onto foes · Keys: 1-0 pick a card, Enter play, E end turn, D deck, M chart, S sound</div>
+      <div class="title-foot">Mouse: drag cards onto foes · Keys: 1-0 pick a card, Enter play, E end turn, Q W R potions, D deck, M chart, S sound</div>
     </div>`;
   app.screenEl.onpointerdown = (ev) => {
+    const arrow = ev.target.closest('[data-storm]');
+    if (arrow && !arrow.disabled) { app.storm += Number(arrow.dataset.storm); redrawStorm(); return; }
     if (ev.target.closest('[data-new]')) app.newRun();
     else if (ev.target.closest('[data-continue]')) app.continueRun();
   };
   app.keyHandler = (ev) => {
+    if (ev.key === 'ArrowLeft' && app.storm > 0) { app.storm -= 1; redrawStorm(); return; }
+    if (ev.key === 'ArrowRight' && app.storm < unlocked) { app.storm += 1; redrawStorm(); return; }
     if (ev.key === 'n' || ev.key === 'N') app.newRun();
     else if ((ev.key === 'c' || ev.key === 'C' || ev.key === 'Enter') && hasSave) app.continueRun();
     else if (ev.key === 'Enter') app.newRun();

@@ -31,6 +31,9 @@ const P = {
   blade: '<path d="M14 50 L48 10 L54 16 L20 54Z" fill="currentColor" fill-opacity=".2"/><path d="M10 46 l10 10 M16 58 l-8 -8"/>',
   ship: '<path d="M8 40 H56 L48 52 H16Z" fill="currentColor" fill-opacity=".2"/><path d="M32 40 V8 L50 34 H32"/><path d="M32 12 L18 34 H32"/>',
   current: '<path d="M6 20 Q18 12 30 20 T56 20 M6 34 Q18 26 30 34 T56 34 M6 48 Q18 40 30 48 T56 48"/><path d="M50 14 l6 6 l-6 6"/>',
+  keel: '<path d="M4 24 H60 Q56 40 32 42 Q8 40 4 24Z" fill="currentColor" fill-opacity=".22"/><path d="M27 42 L32 60 L37 42"/><path d="M14 24 V14 M50 24 V16 M4 12 Q16 6 28 12" opacity=".8"/>',
+  grip: '<path d="M18 58 V34 Q18 26 24 26 V14 Q24 10 28 10 Q32 10 32 14 V26 V10 Q32 6 36 6 Q40 6 40 10 V26 V14 Q40 10 44 10 Q48 10 48 14 V40 Q48 54 34 58Z" fill="currentColor" fill-opacity=".2"/><path d="M6 44 Q14 38 22 44 M42 50 Q50 44 58 50"/>',
+  pearl: '<path d="M8 40 Q32 64 56 40 Q32 50 8 40Z" fill="currentColor" fill-opacity=".2"/><circle cx="32" cy="30" r="12" fill="currentColor" fill-opacity=".55"/><circle cx="27" cy="25" r="3"/>',
   lantern: '<path d="M26 8 H38 M32 8 V14"/><path d="M20 16 H44 L40 50 H24Z" fill="currentColor" fill-opacity=".2"/><ellipse cx="32" cy="34" rx="5" ry="9"/><path d="M18 54 H46"/>',
   // intents
   attack: '<path d="M14 50 L44 12 L52 12 L52 20 L18 54Z" fill="currentColor" fill-opacity=".9"/><path d="M10 44 L24 58 M14 56 L8 62"/>',

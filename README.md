@@ -21,7 +21,9 @@ The deck is built around one gauge, **the Tide** (0 to 6):
 
 - A branching **sea chart** per act: fights, elites, campfires (rest or temper a card), drifting shops, strange-tide events and treasure, up to a boss.
 - **Two acts**: *The Shallows* (boss: the Drowned Bellringer) and *The Lightless Deep* (boss: Old Gloam, the Lightless). Beat both to end the run.
-- **35 cards** (attacks, skills, powers, a curse), **12 keepsakes**, **13 creatures** whose **intents** (attack, defend, buff, debuff, summon, charge) show a turn ahead with the damage they will really deal.
+- **50 cards** (attacks, skills, powers, a curse), **12 keepsakes**, **7 Bottled Tides** (potions, three belt slots, drunk for free on your turn), **13 creatures** whose **intents** (attack, defend, buff, debuff, summon, charge) show a turn ahead with the damage they will really deal.
+- Every hand card previews its hit on each enemy's HP bar before you play it, and marks it LETHAL when it kills.
+- **Storm levels 0–5**: win a voyage to unlock the next. Each adds a rule (tougher foes, buffed elites and bosses, weaker campfires, a starting curse, less max HP); the end screen shows the Storm you beat.
 - Statuses: Swell, Barnacles, Soaked, Brittle and Brine.
 - The run is saved in the browser between visits.
 
@@ -31,7 +33,9 @@ The deck is built around one gauge, **the Tide** (0 to 6):
 |---|---|---|
 | Play a card | drag it onto an enemy (or up, for untargeted cards), or click it then click an enemy | `1`–`0` pick a card, `Tab` / arrows choose a target, `Enter` plays |
 | End the turn | End Turn button (asks again if Energy is unspent) | `E` |
+| Drink a potion | click a flask in the top bar | `Q`, `W`, `R` |
 | Deck, chart, sound | buttons in the top bar | `D`, `M`, `S` |
+| Storm level | arrows on the title screen | `←` `→` on the title screen |
 | Choose a room / reward | click | `1`–`4`, `Enter` |
 
 ## Run it
@@ -46,7 +50,7 @@ node tools/capture.mjs   # retakes screenshots/ (serve on port 8137 first)
 Node.js 22.18 or later. The game itself is `game/index.html` and its ES modules:
 
 - `game/src/engine/`: the rules, with no DOM (`combat.js`, `run.js`, `map-gen.js`, `statuses.js`, `autopilot.js`)
-- `game/src/data/`: cards, enemies, keepsakes and events
+- `game/src/data/`: cards, enemies, keepsakes, potions, Storm levels and events
 - `game/src/ui/`: one view per screen, the card face, the HUD, effects and overlays
 - `game/src/art/`, `game/src/audio/`: the drawn-in-code creatures and glyphs, the synthesised sounds
 

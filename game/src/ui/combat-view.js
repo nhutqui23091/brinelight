@@ -14,6 +14,7 @@ import { icon, intentIcon } from '../art/icons.js';
 import { sfx } from '../audio/sfx.js';
 import { cardHtml } from './card-view.js';
 import { hudHtml } from './hud.js';
+import { POTIONS, POTION_KEYS } from '../data/potions.js';
 import { banner, flash, floatText, flyCard, shake, spray, stagePoint, wait } from './fx.js';
 
 const POWER_INFO = {
@@ -253,6 +254,14 @@ export class CombatScreen {
           if (el) flash(el, 'appear');
           sfx.bell();
           break;
+        case 'potion': {
+          const kp = stagePoint(this.unitEl('player'), 0.5, 0.15);
+          floatText(kp.x, kp.y, POTIONS[e.id].name, 'potion-text');
+          spray(kp.x, kp.y + 40, POTIONS[e.id].color, 18);
+          sfx.buff();
+          await wait(180);
+          break;
+        }
         case 'shuffle': {
           const pile = this.app.screenEl.querySelector('.draw-pile');
           const pp = stagePoint(pile);
@@ -289,6 +298,21 @@ export class CombatScreen {
     sfx.card();
     c.playCard(uid, targetUid);
     this.rng.save();
+    this.render();
+    await this.playQueue();
+    this.render();
+    this.busy = false;
+    if (c.over) this.finish();
+  }
+
+  /** Drinks a Bottled Tide from the belt, then plays out what it did. */
+  async usePotion(i) {
+    const c = this.combat;
+    if (this.busy || c.phase !== 'player' || c.over) return;
+    if (!c.usePotion(i)) return;
+    this.busy = true;
+    this.rng.save();
+    this.app.save?.();
     this.render();
     await this.playQueue();
     this.render();
@@ -525,6 +549,11 @@ export class CombatScreen {
       const index = k === '0' ? 9 : Number(k) - 1;
       const card = this.combat.hand[index];
       if (card) this.select(card.uid);
+      return;
+    }
+    const potionIndex = POTION_KEYS.indexOf(k.toLowerCase());
+    if (potionIndex >= 0) {
+      this.usePotion(potionIndex);
       return;
     }
     if (k === 'e' || k === 'E') {

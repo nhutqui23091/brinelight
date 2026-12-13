@@ -2,6 +2,7 @@
 // and what each room hands out. Pure state and rules, saved as plain JSON between visits.
 
 import { CARDS, CARD_PRICE, RARITY_WEIGHTS, STARTER_DECK, cardName, cardsOfRarity } from '../data/cards.js';
+import { POTIONS, POTION_PRICE, rollPotion } from '../data/potions.js';
 import { ACT_COUNT, ENCOUNTERS } from '../data/enemies.js';
 import { EVENTS } from '../data/events.js';
 import { RELICS, relicPool } from '../data/relics.js';
@@ -16,7 +17,7 @@ export function syncCardUid(run) {
   cardUid = Math.max(cardUid, ...run.deck.map((c) => c.uid + 1));
 }
 
-export function createRun(seed) {
+export function createRun(seed, storm = 0) {
   const rng = createRng(seed);
   const run = {
     seed,
@@ -27,6 +28,8 @@ export function createRun(seed) {
     gold: 99,
     deck: STARTER_DECK.map((id) => newCard(id)),
     relics: ['keepers_lantern'],
+    potions: [],
+    storm,
     map: generateMap(rng),
     pos: null,
     visited: [],
@@ -36,6 +39,9 @@ export function createRun(seed) {
     over: false,
     won: false,
   };
+  // Storm 4 adds a curse to the starting deck, Storm 5 trims max HP.
+  if (storm >= 4) run.deck.push(newCard('waterlogged'));
+  if (storm >= 5) { run.maxHp -= 10; run.hp = run.maxHp; }
   run.rngState = rng.state;
   return run;
 }
@@ -115,12 +121,15 @@ export function addCard(run, id, up = false) {
 export function combatRewards(run, kind) {
   const rng = runRng(run);
   const gold = kind === ROOM.boss ? rng.int(90, 110) : kind === ROOM.elite ? rng.int(30, 40) : rng.int(12, 20);
+  // A Bottled Tide: always from an elite or a boss, four fights in ten otherwise.
+  const potion = kind !== ROOM.fight || rng.chance(0.4) ? rollPotion(rng) : null;
   rng.save();
   const weights = kind === ROOM.boss ? RARITY_WEIGHTS.boss : kind === ROOM.elite ? RARITY_WEIGHTS.elite : RARITY_WEIGHTS.normal;
   return {
     gold,
     cards: rollCardChoices(run, weights),
     relic: kind === ROOM.elite || kind === ROOM.boss ? rollRelic(run) : null,
+    potion,
   };
 }
 
@@ -158,7 +167,10 @@ export function advanceAct(run) {
 export function shopStock(run) {
   const cards = rollCardChoices(run, RARITY_WEIGHTS.shop, 5).map((c) => ({ ...c, price: CARD_PRICE[CARDS[c.id].rarity] + (c.up ? 25 : 0) }));
   const relics = [rollRelic(run)].filter(Boolean).map((id) => ({ id, price: { common: 120, uncommon: 160, rare: 220 }[RELICS[id].rarity] }));
-  return { cards, relics, removePrice: 75, removed: false };
+  const rng = runRng(run);
+  const potions = [rollPotion(rng), rollPotion(rng)].map((id) => ({ id, price: POTION_PRICE[POTIONS[id].rarity] }));
+  rng.save();
+  return { cards, relics, potions, removePrice: 75, removed: false };
 }
 
 export function pickEvent(run) {
@@ -194,7 +206,7 @@ export function eventApi(run) {
 }
 
 export function restHeal(run) {
-  const amount = Math.round(run.maxHp * 0.3);
+  const amount = Math.round(run.maxHp * ((run.storm ?? 0) >= 3 ? 0.2 : 0.3));
   run.hp = Math.min(run.maxHp, run.hp + amount);
   return amount;
 }

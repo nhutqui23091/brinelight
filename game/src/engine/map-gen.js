@@ -63,6 +63,20 @@ export function generateMap(rng) {
     const candidates = sorted.filter((n) => n.row >= 6 && n.row <= 8 && n.kind === ROOM.fight);
     if (candidates.length) rng.pick(candidates).kind = ROOM.elite;
   }
+  // Every chart carries at least two drifting shops and two strange tides, on different columns where
+  // possible, so gold always has somewhere to go and no voyage is fights alone.
+  const guarantee = (kind, count, minRow, maxRow) => {
+    for (let have = sorted.filter((n) => n.kind === kind).length; have < count; have += 1) {
+      const taken = new Set(sorted.filter((n) => n.kind === kind).map((n) => n.col));
+      const pool = sorted.filter((n) => n.row >= minRow && n.row <= maxRow && n.kind === ROOM.fight
+        && !parents(n).some((p) => p.kind === kind));
+      if (!pool.length) return;
+      const fresh = pool.filter((n) => !taken.has(n.col));
+      rng.pick(fresh.length ? fresh : pool).kind = kind;
+    }
+  };
+  guarantee(ROOM.shop, 2, 3, 7);
+  guarantee(ROOM.event, 2, 1, 7);
 
   const boss = { row: MAP_ROWS, col: 3, kind: ROOM.boss, next: [], jx: 0, jy: 0 };
   for (const n of sorted) if (n.row === MAP_ROWS - 1) n.next.push(3);

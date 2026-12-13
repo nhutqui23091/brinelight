@@ -122,3 +122,44 @@
 .end-keeper .fallen { transform: rotate(-80deg) translate(-40px, 20px); filter: grayscale(.7) brightness(.6); }
 .end-deck-title { font-family: var(--serif); color: var(--lamp); margin: 4px 0 8px; }
 .end-deck { display: flex; flex-wrap: wrap; justify-content: center; width: 500px; }
+
+/* Final deck: copies stack into one tile with a count badge and a card edge peeking out behind it. */
+.end-keeper { width: 160px; height: 170px; }
+.deck-stack { position: relative; }
+.deck-stack.many::before { content: ''; position: absolute; left: 7px; right: -3px; top: 4px; bottom: -4px; border-radius: 9px;
+  background: #1b3440; border: 1.5px solid #4d7584; }
+.deck-stack .card.mini { position: relative; }
+.stack-count { position: absolute; right: -2px; top: -4px; z-index: 3; min-width: 30px; padding: 1px 6px; border-radius: 11px;
+  background: var(--lamp); color: #2a1a06; font: 700 14px var(--serif); text-align: center; box-shadow: 0 2px 6px #0008; }
+.end-deck.dense .card.mini { transform: scale(.52); margin: -50px -36px; }
+
+/* Potions among the spoils and on the shop's counter. */
+.reward-item .flask, .shop-potion .flask { width: 30px; height: 38px; flex: none; }
+.reward-item.full { border-color: #7a4a4a; }
+.reward-item.full small { color: #ff9a8a; }
+.shop-relic { width: 260px; }
+.shop-potion { display: flex; align-items: center; gap: 8px; width: 150px; padding: 8px 10px; border-radius: 12px; background: #0f2a38; border: 2px solid #7fbcd0; text-align: left; }
+.shop-potion span { flex: 1; font-family: var(--serif); font-size: 13px; line-height: 1.15; }
+.shop-potion b { display: flex; align-items: center; gap: 2px; color: #ffe08a; font-size: 13px; }
+.shop-potion b .ico { width: 14px; height: 14px; }
+.shop-potion.poor b { color: #ff8a7a; }
+.shop-potion.sold { opacity: .25; pointer-events: none; }
+.shop-potion:hover { background: #17384a; }
+
+/* Storm level picker on the title screen, and the level on the end screen. */
+.title-buttons { margin-bottom: 18px; }
+.storm-picker { display: flex; align-items: center; gap: 10px; width: 520px; margin-bottom: 18px; padding: 10px 12px; border-radius: 14px;
+  background: linear-gradient(90deg, #12283480, #2a1c3a90); border: 1.5px solid #5a5a8a; }
+.storm-arrow { width: 34px; height: 34px; border-radius: 50%; background: #0f2a38; border: 2px solid #8fa8d8; color: #dfe8ff; font-size: 22px; line-height: 1; }
+.storm-arrow:disabled { opacity: .25; }
+.storm-info { flex: 1; }
+.storm-name { font-family: var(--serif); font-size: 19px; color: #e3dcff; }
+.storm-pips { display: flex; gap: 5px; margin: 4px 0; }
+.storm-pips i { width: 26px; height: 5px; border-radius: 3px; background: #2c3e52; }
+.storm-pips i.on { background: linear-gradient(90deg, #8fa8ff, #d98fff); box-shadow: 0 0 6px #b48fff; }
+.storm-pips i.locked { background: #1a2532; outline: 1px dashed #34465a; }
+.storm-text { font-size: 12.5px; color: var(--ink-dim); line-height: 1.35; }
+.end-storm { margin-top: 6px; font-family: var(--serif); font-size: 17px; color: #cfc6ff; }
+.end-storm b { color: var(--lamp); font-weight: normal; }
+.stack-count { top: auto; bottom: -6px; right: -6px; }
+.stack-count { bottom: 6px; right: 2px; }
