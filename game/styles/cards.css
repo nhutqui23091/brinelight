@@ -1,0 +1,33 @@
+/* Card faces: a framed card per type (attack coral, skill sea-green, power lamp-gold, curse
+   violet), a rarity rim, the cost gem, the art window and the rules text. */
+.card { position: relative; width: 150px; height: 210px; flex: none; font-family: var(--sans); --tc: var(--attack); --tc2: #6b1f16; }
+.card.t-skill { --tc: var(--skill); --tc2: #0f4446; }
+.card.t-power { --tc: var(--power); --tc2: #5a3c08; }
+.card.t-curse { --tc: var(--curse); --tc2: #2a1f38; }
+.card-frame { position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 55%, #fff 0%) 0%, var(--tc2) 100%); border: 3px solid #a9b8bf; box-shadow: 0 6px 16px rgba(0, 0, 0, .55), inset 0 0 0 2px rgba(0, 0, 0, .35); overflow: hidden; }
+.card.r-uncommon .card-frame { border-color: #7fc8ff; }
+.card.r-rare .card-frame { border-color: #ffd27a; box-shadow: 0 6px 16px rgba(0, 0, 0, .55), 0 0 14px rgba(255, 210, 122, .45), inset 0 0 0 2px rgba(0, 0, 0, .35); }
+.card.r-curse .card-frame { border-color: #8b6fae; }
+.card-frame::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .04) 0 6px, transparent 6px 12px); }
+.cost { position: absolute; left: -2px; top: -2px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; z-index: 3; font-family: var(--serif); font-size: 22px; font-weight: bold; color: #2a1404; background: radial-gradient(circle at 35% 30%, #fff3c8, var(--lamp) 45%, #b86d14); border: 2.5px solid #2a1a08; box-shadow: 0 0 10px rgba(255, 200, 97, .6); }
+.cost.cheaper { background: radial-gradient(circle at 35% 30%, #e2ffe8, #6fdc9a 45%, #23784a); }
+.card-name { position: absolute; left: 30px; right: 6px; top: 7px; height: 24px; text-align: center; font-family: var(--serif); font-weight: bold; font-size: 14.5px; line-height: 24px; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(0, 0, 0, .28); border-radius: 6px; }
+.card.upgraded .card-name { color: #a6ffb6; }
+.card-art { position: absolute; left: 10px; right: 10px; top: 36px; height: 72px; border-radius: 8px; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, .22), rgba(0, 0, 0, .35)), linear-gradient(#173b4d, #08161e); border: 2px solid rgba(0, 0, 0, .45); overflow: hidden; color: #f4f8fa; }
+.card.t-attack .card-art { color: #ffd9cf; }
+.card.t-power .card-art { color: #ffe6a8; }
+.art-ico { width: 60px; height: 60px; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .35)); }
+.art-sheen { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .14) 50%, transparent 60%); }
+.card-type { position: absolute; left: 0; right: 0; top: 110px; text-align: center; font-size: 10.5px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255, 255, 255, .75); }
+.card-text { position: absolute; left: 8px; right: 8px; top: 126px; bottom: 8px; padding: 6px 6px; border-radius: 7px; background: rgba(6, 14, 20, .78); font-size: 13px; line-height: 1.28; text-align: center; color: #eef4f6; display: flex; align-items: center; justify-content: center; }
+.card-text em { font-style: normal; font-weight: bold; color: var(--lamp); }
+.card-text .num { font-size: 15px; color: #fff; }
+.card-text .num.up { color: #7dff9b; }
+.card-text .num.down { color: #ff8a7a; }
+.card-text .num.plus { color: #a6ffb6; }
+.card.unplayable .card-frame { filter: saturate(.45) brightness(.7); }
+.card.unplayable .cost { background: radial-gradient(circle at 35% 30%, #ddd, #8a8a8a 50%, #444); box-shadow: none; }
+.card .price { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; font-size: 18px; font-weight: bold; color: #ffe08a; }
+.card .price.poor { color: #ff8a7a; }
+.coin-ico { color: #ffd34d; width: 18px; height: 18px; }
+.card.mini { width: 150px; height: 210px; transform: scale(.62); margin: -40px -28px; }

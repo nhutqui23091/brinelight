@@ -1,0 +1,50 @@
+/* The sea chart: inked currents, room medallions by kind, the route sailed in lantern-gold, the
+   next headings glowing, and the side panels with the act's name and the legend. */
+.map-screen { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #0f2a3a, #050d13 75%); }
+.map-screen .chart { position: absolute; inset: 0; width: 1280px; height: 720px; }
+.chart { font-family: var(--serif); }
+.current-line { fill: none; stroke: #4d8197; stroke-width: 3; stroke-dasharray: 3 9; stroke-linecap: round; opacity: .7; }
+.current-line.sailed { stroke: var(--lamp); stroke-dasharray: none; stroke-width: 5; opacity: 1; filter: drop-shadow(0 0 5px rgba(255, 200, 97, .7)); }
+.current-line.open { stroke: #bdefff; opacity: 1; stroke-width: 3.5; animation: dash 1s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+.map-node .node-bg { fill: #0d2330; stroke: #6d98a8; stroke-width: 2.5; }
+.map-node .node-ico { color: #b8d4de; }
+.map-node.k-fight .node-ico { color: #ff9f8e; }
+.map-node.k-elite .node-bg { stroke: #ff6f5e; stroke-width: 3.5; } .map-node.k-elite .node-ico { color: #ff6f5e; }
+.map-node.k-rest .node-ico { color: #ffb347; }
+.map-node.k-shop .node-ico { color: #ffd34d; }
+.map-node.k-event .node-ico { color: #b58cff; }
+.map-node.k-treasure .node-ico { color: #ffe08a; }
+.map-node.ahead { opacity: .92; }
+.map-node.past { opacity: .32; }
+.map-node.visited .node-bg { fill: #3a2f17; stroke: var(--lamp); }
+.map-node.here .node-bg { fill: var(--lamp); stroke: #fff3c8; }
+.map-node.here .node-ico { color: #3a2006; }
+.here-ring { fill: none; stroke: var(--lamp); stroke-width: 2; stroke-dasharray: 4 5; animation: spin 6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.map-node.choice { cursor: pointer; }
+.map-node.choice .node-bg { fill: #16465c; stroke: #e9fbff; stroke-width: 3.5; filter: drop-shadow(0 0 8px #8fe6ff); animation: nodePulse 1.4s ease-in-out infinite; }
+@keyframes nodePulse { 50% { filter: drop-shadow(0 0 16px #bdefff); } }
+.map-node.choice:hover .node-bg { fill: #2a6b85; }
+.node-key { fill: #fff3c8; font-size: 15px; font-weight: bold; font-family: var(--sans); text-anchor: middle; }
+.boss-ring { fill: #1a0d10; stroke: #ff6f5e; stroke-width: 3; filter: drop-shadow(0 0 14px rgba(255, 111, 94, .7)); }
+.boss-portrait { width: 100px; height: 100px; }
+.boss-name { fill: #ffd27a; font-size: 16px; text-anchor: middle; paint-order: stroke; stroke: #050d13; stroke-width: 4px; }
+.map-node.boss.choice .boss-ring { animation: nodePulse 1.4s infinite; stroke: #fff; }
+.rose-n { fill: #c9a24a; font-size: 13px; }
+.map-side { position: absolute; top: 76px; width: 236px; padding: 16px; border-radius: 14px; background: #0b1a22d8; border: 1.5px solid #2f5566; }
+.map-side.left { left: 18px; }
+.map-side.right { right: 18px; }
+.act-title { font-family: var(--serif); font-size: 16px; letter-spacing: 4px; text-transform: uppercase; color: var(--ink-dim); }
+.act-name { font-family: var(--serif); font-size: 30px; line-height: 1.1; color: var(--lamp); text-shadow: 0 0 14px rgba(255, 200, 97, .35); margin: 4px 0 10px; }
+.act-blurb { font-size: 14px; line-height: 1.45; color: var(--ink-dim); margin: 0 0 16px; font-style: italic; }
+.map-prompt { font-family: var(--serif); font-size: 20px; color: #e9fbff; }
+.map-progress { margin-top: 6px; font-size: 14px; color: var(--ink-dim); }
+.legend-title { font-family: var(--serif); font-size: 18px; color: var(--lamp); margin-bottom: 8px; }
+.legend-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 15px; border-bottom: 1px solid #1d3946; }
+.legend-row .ico { width: 24px; height: 24px; }
+.legend-row span { flex: 1; }
+.legend-row small { color: var(--ink-dim); }
+.legend-row.k-fight .ico { color: #ff9f8e; } .legend-row.k-elite .ico { color: #ff6f5e; } .legend-row.k-rest .ico { color: #ffb347; }
+.legend-row.k-shop .ico { color: #ffd34d; } .legend-row.k-event .ico { color: #b58cff; } .legend-row.k-treasure .ico { color: #ffe08a; } .legend-row.k-boss .ico { color: #ff6f5e; }
+.legend-hint { margin-top: 14px; font-size: 13px; color: var(--ink-dim); text-align: center; }

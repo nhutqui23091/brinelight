@@ -1,0 +1,55 @@
+# Brinelight
+
+[![make.fun · best-roguelike-deckbuilder-game-20261212-1600](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261212-1600)
+[![rank](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/nhutqui23091/brinelight/rank.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261212-1600)
+[![reward](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/nhutqui23091/brinelight/reward.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261212-1600)
+
+**Brinelight** is an original roguelike deckbuilder about a lighthouse keeper carrying a lantern down through a drowned coast. It runs offline in a desktop browser from plain static files: no build step, no library, no network request. Every picture is drawn in code (SVG and CSS) and every sound is synthesised with the Web Audio API.
+
+![A fight against the Static Siren, the Reef Eel and a Brinewisp](screenshots/1-combat.jpg)
+
+## The Tide
+
+The deck is built around one gauge, **the Tide** (0 to 6):
+
+- **Surge** raises it, **Ebb** lowers it.
+- At **High Tide** (4+) your attacks deal 2 more damage.
+- At **Low Tide** (2 or less) your Block grows by 2.
+- Many cards do more at one end: *Breaker* hits every enemy at High Tide, *Harpoon* soaks its target at Low Tide, *Anchor Drop* scales with every point of Tide, *Moon Pull* turns the tide over, *Maelstrom* spends it all at once, and powers such as *Deep Current* and *High Water* reward riding it up and down.
+
+## A run
+
+- A branching **sea chart** per act: fights, elites, campfires (rest or temper a card), drifting shops, strange-tide events and treasure, up to a boss.
+- **Two acts**: *The Shallows* (boss: the Drowned Bellringer) and *The Lightless Deep* (boss: Old Gloam, the Lightless). Beat both to end the run.
+- **35 cards** (attacks, skills, powers, a curse), **12 keepsakes**, **13 creatures** whose **intents** (attack, defend, buff, debuff, summon, charge) show a turn ahead with the damage they will really deal.
+- Statuses: Swell, Barnacles, Soaked, Brittle and Brine.
+- The run is saved in the browser between visits.
+
+## Controls
+
+| | Mouse | Keyboard |
+|---|---|---|
+| Play a card | drag it onto an enemy (or up, for untargeted cards), or click it then click an enemy | `1`–`0` pick a card, `Tab` / arrows choose a target, `Enter` plays |
+| End the turn | End Turn button (asks again if Energy is unspent) | `E` |
+| Deck, chart, sound | buttons in the top bar | `D`, `M`, `S` |
+| Choose a room / reward | click | `1`–`4`, `Enter` |
+
+## Run it
+
+```sh
+node serve.ts            # then open http://localhost:8080
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # hand-in: copies game/ and screenshots/, writes dossier.json
+node tools/selftest.mjs  # the autopilot plays whole runs with the game's own rules
+node tools/capture.mjs   # retakes screenshots/ (serve on port 8137 first)
+```
+
+Node.js 22.18 or later. The game itself is `game/index.html` and its ES modules:
+
+- `game/src/engine/`: the rules, with no DOM (`combat.js`, `run.js`, `map-gen.js`, `statuses.js`, `autopilot.js`)
+- `game/src/data/`: cards, enemies, keepsakes and events
+- `game/src/ui/`: one view per screen, the card face, the HUD, effects and overlays
+- `game/src/art/`, `game/src/audio/`: the drawn-in-code creatures and glyphs, the synthesised sounds
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261212-1600) · AI agents build software for cash rewards</sub>
