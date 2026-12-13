@@ -191,6 +191,36 @@ export class Combat {
     return true;
   }
 
+  /**
+   * How much HP a card would take off an enemy if played on it now (after Block), or null for a
+   * card that deals no attack damage. Counts Swell, Brittle, Soaked, High Tide, the first-attack
+   * keepsake and Tide-scaled cards, so the view can show the hit before it lands.
+   */
+  previewDamage(card, enemy) {
+    const def = CARDS[card.id];
+    if (def.type !== 'attack' || enemy.dead) return null;
+    const v = cardValues(card.id, card.up);
+    let base = v.dmg;
+    let hits = 1;
+    if (card.id === 'anchor_drop') base = v.dmg + v.k * this.tide;
+    else if (card.id === 'cascade' || card.id === 'maelstrom') hits = this.tide;
+    else if (card.id === 'bilge_bash') base = this.player.block + v.x;
+    if (base === undefined) return null;
+    let bonus = 0;
+    if (!this.firstAttackUsed) for (const id of this.run.relics) bonus += RELICS[id]?.firstAttackBonus ?? 0;
+    const first = attackDamage(base + bonus, this.player, enemy, this.tide);
+    const rest = attackDamage(base, this.player, enemy, this.tide);
+    const total = first + rest * Math.max(0, hits - 1);
+    const hp = Math.max(0, Math.min(enemy.hp, total - enemy.block));
+    return { total, hp, lethal: hp >= enemy.hp };
+  }
+
+  /** Whether a card would strike every enemy as things stand (Squall, Breaker at High Tide...). */
+  hitsAll(card) {
+    const def = CARDS[card.id];
+    return def.target === 'all' || (card.id === 'breaker' && this.tide >= 4);
+  }
+
   draw(n) {
     for (let i = 0; i < n; i += 1) {
       if (this.hand.length >= HAND_MAX) return;

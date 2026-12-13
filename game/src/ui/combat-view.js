@@ -51,10 +51,11 @@ function statusChips(unit, powers = null) {
   return chips.join('');
 }
 
-function hpBar(unit) {
+function hpBar(unit, previews = []) {
   const pct = Math.max(0, (unit.hp / unit.maxHp) * 100);
   return `<div class="hpbar ${unit.block > 0 ? 'has-block' : ''}">
     <div class="hp-fill" style="width:${pct}%"></div>
+    ${previews.map((p) => { const lost = (p.hp / unit.maxHp) * 100; return `<div class="hp-preview" data-for="${p.uid}" data-aoe="${p.aoe ? 1 : 0}" style="left:${pct - lost}%;width:${lost}%"></div><div class="dmg-preview ${p.lethal ? 'lethal' : ''}" data-for="${p.uid}" data-aoe="${p.aoe ? 1 : 0}">${p.lethal ? 'LETHAL ' : ''}−${p.hp}</div>`; }).join('')}
     ${unit.block > 0 ? `<div class="block-badge" data-tip="Block: absorbs damage until your next turn.">${icon('block')}<b>${unit.block}</b></div>` : ''}
     <span class="hp-text">${unit.hp}/${unit.maxHp}</span>
   </div>`;
@@ -113,6 +114,10 @@ export class CombatScreen {
     const gone = this.gone.has(enemy.uid);
     const value = intent.dmg ? `${intent.dmg}${intent.hits > 1 ? `<small>×${intent.hits}</small>` : ''}` : intent.block && intent.kind.startsWith('defend') ? intent.block : '';
     const moveName = enemy.move.replace(/_/g, ' ');
+    const previews = this.combat.phase === 'player' ? this.combat.hand.map((card) => {
+      const p = this.combat.previewDamage(card, enemy);
+      return p && { uid: card.uid, aoe: this.combat.hitsAll(card), ...p };
+    }).filter(Boolean) : [];
     return `<div class="unit enemy ${enemy.elite ? 'elite' : ''} ${enemy.boss ? 'boss' : ''} ${gone ? 'gone' : ''}" data-unit="${enemy.uid}">
       ${enemy.dead ? '<div class="intent hidden"></div>' : `<div class="intent k-${intent.kind.split('_')[0]}" data-tip="${intentTip(intent, enemy)}">
         <div class="intent-ico">${intentIcon(intent.kind)}${intent.kind.includes('_') ? `<span class="intent-sub">${icon(intent.kind.split('_')[1])}</span>` : ''}</div>
@@ -120,7 +125,7 @@ export class CombatScreen {
         <span class="intent-name">${moveName}</span>
       </div>`}
       <div class="portrait">${enemySvg(enemy.art)}</div>
-      ${hpBar(enemy)}
+      ${hpBar(enemy, previews)}
       <div class="unit-name">${enemy.name}</div>
       <div class="statuses">${statusChips(enemy)}</div>
     </div>`;
@@ -152,7 +157,7 @@ export class CombatScreen {
     this.app.screenEl.innerHTML = `
       ${hudHtml(this.run, p.hp)}
       <div class="battle act-${this.run.act}">
-        <div class="sea-sky"></div><div class="sea-moon"></div><div class="sea-far"></div><div class="sea-near"></div>
+        <div class="sea-sky"></div><div class="sea-moon"></div><div class="sea-far"></div><div class="sea-glint"></div><div class="sea-fog"></div><div class="sea-near"></div>
         ${tideGauge(c.tide)}
         <div class="unit keeper" data-unit="player">
           <div class="portrait">${keeperSvg()}</div>
@@ -376,6 +381,17 @@ export class CombatScreen {
     return el?.dataset.unit ?? null;
   }
 
+  /** Shows the hit a card would land (selected, aimed or only hovered) on the HP bars it reaches. */
+  showPreview(uid) {
+    const screen = this.app.screenEl;
+    const targeted = screen.querySelector('.unit.enemy.targeted')?.dataset.unit;
+    screen.querySelectorAll('[data-for]').forEach((el) => {
+      const enemy = el.closest('.unit')?.dataset.unit;
+      const on = uid !== null && el.dataset.for === String(uid) && (el.dataset.aoe === '1' || !targeted || targeted === enemy);
+      el.classList.toggle('show', on);
+    });
+  }
+
   markTarget() {
     const screen = this.app.screenEl;
     screen.querySelectorAll('.unit.enemy').forEach((el) => el.classList.remove('targeted'));
@@ -384,6 +400,7 @@ export class CombatScreen {
     if (!living.length) return;
     const t = living[this.kbTarget % living.length];
     this.unitEl(t.uid)?.classList.add('targeted');
+    this.showPreview(this.selected);
   }
 
   select(uid) {
@@ -453,6 +470,7 @@ export class CombatScreen {
             this.drawArrow(from, pos);
             const hover = this.enemyAt(ev);
             screen.querySelectorAll('.unit.enemy').forEach((el) => el.classList.toggle('targeted', el.dataset.unit === hover));
+            this.showPreview(this.drag?.uid ?? this.selected);
           } else {
             d.slot.style.setProperty('--dx', `${dx}px`);
             d.slot.style.setProperty('--dy', `${dy}px`);
@@ -466,6 +484,7 @@ export class CombatScreen {
         if (slot) this.drawArrow(stagePoint(slot, 0.5, 0.1), pos);
         const hover = this.enemyAt(ev);
         if (hover) screen.querySelectorAll('.unit.enemy').forEach((el) => el.classList.toggle('targeted', el.dataset.unit === hover));
+            this.showPreview(this.drag?.uid ?? this.selected);
       }
     };
     screen.onpointerup = (ev) => {
@@ -484,6 +503,11 @@ export class CombatScreen {
         else this.render();
       } else if (pos.y < 470) this.play(d.uid, null);
       else this.render();
+    };
+    screen.onpointerover = (ev) => {
+      if (this.drag || this.selected !== null || this.busy) return;
+      const slot = ev.target.closest('.hand-slot');
+      this.showPreview(slot ? Number(slot.dataset.uid) : null);
     };
     screen.oncontextmenu = (ev) => {
       ev.preventDefault();

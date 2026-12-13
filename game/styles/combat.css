@@ -33,11 +33,11 @@
 .unit { position: absolute; display: flex; flex-direction: column; align-items: center; z-index: 3; }
 .unit .portrait { position: relative; }
 .unit .portrait svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.keeper { left: 150px; bottom: 36px; width: 220px; }
+.keeper { left: 150px; bottom: 64px; width: 220px; }
 .keeper .portrait { width: 200px; height: 220px; }
 .lamp-flicker { animation: flicker 2.6s infinite; }
 @keyframes flicker { 0%, 100% { opacity: 1; } 45% { opacity: .82; } 50% { opacity: .95; } 70% { opacity: .86; } }
-.enemies { position: absolute; left: 470px; right: 20px; bottom: 36px; top: 0; }
+.enemies { position: absolute; left: 470px; right: 20px; bottom: 64px; top: 0; }
 .enemies .unit { position: relative; display: inline-flex; vertical-align: bottom; }
 .enemies { display: flex; justify-content: space-evenly; align-items: flex-end; }
 .enemy { width: 210px; }
@@ -45,7 +45,7 @@
 .enemies.n1 .enemy .portrait { width: 200px; height: 200px; }
 .enemy.elite .portrait { width: 190px; height: 190px; }
 .enemy.boss { width: 320px; }
-.enemy.boss .portrait { width: 270px; height: 270px; }
+.enemy.boss .portrait { width: 236px; height: 236px; }
 .enemies.n4 .enemy { width: 180px; }
 .enemies.n4 .enemy .portrait { width: 140px; height: 140px; }
 .bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
@@ -150,3 +150,19 @@
 .target-arrow { position: absolute; inset: 0; width: 1280px; height: 720px; pointer-events: none; z-index: 46; }
 .target-arrow .arrow-path { fill: none; stroke: #ffd27a; stroke-width: 7; stroke-dasharray: 2 14; stroke-linecap: round; filter: drop-shadow(0 0 6px #ffb347); }
 .combat-help { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 11px; color: #5f7f8c; z-index: 11; pointer-events: none; }
+
+/* ---------- damage preview: the hit, shown on the HP bar before it lands ---------- */
+.hp-preview { position: absolute; top: 0; bottom: 0; display: none; background: repeating-linear-gradient(45deg, #fff4d0 0 4px, #ffb347 4px 8px); animation: previewBlink .8s ease-in-out infinite alternate; }
+.dmg-preview { position: absolute; right: -8px; top: -34px; display: none; padding: 1px 8px; border-radius: 8px; font-family: var(--serif); font-size: 20px; font-weight: bold; color: #2a1404; background: #ffd27a; box-shadow: 0 0 12px rgba(255, 210, 122, .8); white-space: nowrap; }
+.dmg-preview.lethal { background: #ff6f5e; color: #fff; box-shadow: 0 0 16px rgba(255, 111, 94, .9); }
+.hp-preview.show, .dmg-preview.show { display: block; }
+.hand-slot.peek { transform: translate(0px, -70px) rotate(0deg) scale(1.12); z-index: 40 !important; filter: drop-shadow(0 0 12px rgba(255, 210, 122, .7)); }
+@keyframes previewBlink { from { opacity: .55; } to { opacity: 1; } }
+
+/* ---------- atmosphere: stars, drifting fog, the lantern's glow on the water ---------- */
+.battle::before { content: ''; position: absolute; inset: 0 0 50% 0; background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent), radial-gradient(1px 1px at 27% 8%, #cfe 50%, transparent), radial-gradient(1.5px 1.5px at 41% 26%, #fff 50%, transparent), radial-gradient(1px 1px at 55% 12%, #dff 50%, transparent), radial-gradient(1.5px 1.5px at 66% 30%, #fff 50%, transparent), radial-gradient(1px 1px at 78% 6%, #fff 50%, transparent), radial-gradient(1px 1px at 88% 22%, #cfe 50%, transparent), radial-gradient(1.5px 1.5px at 33% 40%, #fff 50%, transparent), radial-gradient(1px 1px at 95% 38%, #fff 50%, transparent); opacity: .55; }
+.battle::after { content: ''; position: absolute; left: 80px; top: 230px; width: 460px; height: 200px; background: radial-gradient(ellipse at 40% 70%, rgba(255, 200, 97, .22), transparent 65%); pointer-events: none; }
+.sea-fog { position: absolute; left: -20%; right: -20%; top: 210px; height: 90px; background: radial-gradient(ellipse at 20% 50%, rgba(190, 225, 240, .13), transparent 60%), radial-gradient(ellipse at 70% 40%, rgba(190, 225, 240, .10), transparent 55%); animation: drift 22s linear infinite alternate; pointer-events: none; }
+.sea-glint { position: absolute; right: 70px; top: 255px; width: 130px; height: 120px; background: repeating-linear-gradient(transparent 0 7px, rgba(255, 248, 220, .35) 7px 9px); mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%); -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%); }
+.battle.act-2 .sea-glint { opacity: .25; }
+.unit.keeper .portrait::after { content: ''; position: absolute; left: 30px; right: -20px; bottom: -6px; height: 26px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 200, 97, .35), transparent 70%); }
