@@ -72,6 +72,31 @@ export const RELICS = {
     text: 'Whenever you play 3 attacks in one turn, draw 1 card.',
     attacksDraw: 3,
   },
+  rusted_anchor: {
+    name: 'Rusted Anchor', glyph: 'anchor', rarity: 'common',
+    text: 'At the start of your 2nd turn of each combat, gain 10 Block.',
+    turnStart: (ctx, turn) => { if (turn === 2) ctx.block(10, true); },
+  },
+  kelp_wreath: {
+    name: 'Kelp Wreath', glyph: 'kelp', rarity: 'common',
+    text: 'After each combat, heal 5 HP.',
+    afterCombat: (run) => { run.hp = Math.min(run.maxHp, run.hp + 5); },
+  },
+  rum_barrel: {
+    name: 'Barrel of Grog', glyph: 'barrel', rarity: 'common',
+    text: 'Raise your Max HP by 4 and heal 25 HP when picked up.',
+    onPickup: (run) => { run.maxHp += 4; run.hp = Math.min(run.maxHp, run.hp + 29); },
+  },
+  abyss_pearl: {
+    name: 'Abyssal Pearl', glyph: 'pearl', rarity: 'uncommon',
+    text: 'At the start of each combat, apply 3 Brine to ALL enemies.',
+    combatStart: (ctx) => ctx.enemies().forEach((e) => ctx.apply(e, 'brine', 3)),
+  },
+  drowned_lantern: {
+    name: 'Drowned Lantern', glyph: 'lantern', rarity: 'rare',
+    text: 'Every 3rd turn, gain 1 Energy and draw 1 card.',
+    turnStart: (ctx, turn) => { if (turn % 3 === 0) { ctx.energy(1); ctx.draw(1); } },
+  },
 };
 
 export function relicPool(run) {

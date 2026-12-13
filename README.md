@@ -21,9 +21,9 @@ The deck is built around one gauge, **the Tide** (0 to 6):
 
 - **Three heroes**, chosen on the title screen (`H` or click), each with a starting deck, a starting keepsake and 8 cards only they find: **the Keeper** (80 HP, rides the Tide high, heals after fights), **the Diver** (72 HP, a Brine deck that works at Low Tide; the Brass Helmet soaks every foe in Brine as a fight opens) and **the Whaler** (78 HP, many hits a turn and stacking Swell; Killing Blow gets cheaper with every attack played).
 
-- A branching **sea chart** per act: fights, elites, campfires (rest or temper a card), drifting shops, strange-tide events and treasure, up to a boss.
+- A branching **sea chart** per act: fights, elites, campfires (rest or temper a card), drifting shops, 7 strange-tide events (sirens, smugglers, a hungry whirlpool...) and treasure, up to a boss.
 - **Three acts**: *The Shallows* (boss: the Drowned Bellringer), *The Lightless Deep* (boss: Old Gloam, the Lightless) and *The Storm's Eye* (boss: the Maelstrom Queen). Beat all three to end the run.
-- **66 cards** (attacks, skills, powers, a curse), **14 keepsakes**, **7 Bottled Tides** (potions, three belt slots, drunk for free on your turn), **17 creatures** (3 bosses) whose **intents** (attack, defend, buff, debuff, summon, charge) show a turn ahead with the damage they will really deal.
+- **66 cards** (attacks, skills, powers, a curse), **19 keepsakes**, **7 Bottled Tides** (potions, three belt slots, drunk for free on your turn), **17 creatures** (3 bosses) whose **intents** (attack, defend, buff, debuff, summon, charge) show a turn ahead with the damage they will really deal.
 - Every hand card previews its hit on each enemy's HP bar before you play it, and marks it LETHAL when it kills.
 - **Storm levels 0–5**: win a voyage to unlock the next. Each adds a rule (tougher foes, buffed elites and bosses, weaker campfires, a starting curse, less max HP); the end screen shows the Storm you beat.
 - Statuses: Swell, Barnacles, Soaked, Brittle and Brine.

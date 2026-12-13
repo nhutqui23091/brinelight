@@ -3,7 +3,7 @@
 
 import { CARDS, CARD_PRICE, RARITY_WEIGHTS, cardName, cardsOfRarity } from '../data/cards.js';
 import { HEROES } from '../data/heroes.js';
-import { POTIONS, POTION_PRICE, rollPotion } from '../data/potions.js';
+import { POTIONS, POTION_PRICE, addPotion, rollPotion } from '../data/potions.js';
 import { ACT_COUNT, ENCOUNTERS } from '../data/enemies.js';
 import { EVENTS } from '../data/events.js';
 import { RELICS, relicPool } from '../data/relics.js';
@@ -190,12 +190,28 @@ export function eventApi(run) {
   return {
     hurt: (n) => { run.hp = Math.max(1, run.hp - n); },
     heal: (n) => { run.hp = Math.min(run.maxHp, run.hp + n); },
-    gold: (n) => { run.gold += n; run.stats.gold += n; },
+    gold: (n) => { run.gold += n; if (n > 0) run.stats.gold += n; },
     loseMaxHp: (n) => { run.maxHp -= n; run.hp = Math.min(run.hp, run.maxHp); },
     randomRelic: () => { const id = rollRelic(run); addRelic(run, id); return id ? RELICS[id].name : 'nothing'; },
     addCard: (id) => addCard(run, id),
     addRandomCard: (rarity) => { const rng = runRng(run); const id = rng.pick(cardsOfRarity(rarity, run.hero ?? 'keeper')); rng.save(); addCard(run, id); return cardName(id, false); },
     removeCard: (id) => { const i = run.deck.findIndex((c) => c.id === id); if (i < 0) return false; run.deck.splice(i, 1); return true; },
+    /** Removes the first curse, or else the first starter attack; the removed card's name, or null. */
+    cleanse: () => {
+      let i = run.deck.findIndex((c) => CARDS[c.id].rarity === 'curse');
+      if (i < 0) i = run.deck.findIndex((c) => CARDS[c.id].rarity === 'starter' && CARDS[c.id].type === 'attack');
+      if (i < 0) return null;
+      const [card] = run.deck.splice(i, 1);
+      return cardName(card.id, card.up);
+    },
+    removeStarterAttack: () => {
+      const i = run.deck.findIndex((c) => CARDS[c.id].rarity === 'starter' && CARDS[c.id].type === 'attack');
+      if (i < 0) return null;
+      const [card] = run.deck.splice(i, 1);
+      return cardName(card.id, card.up);
+    },
+    potion: () => { run.potions ??= []; const rng = runRng(run); const id = rollPotion(rng); rng.save(); return addPotion(run, id) ? POTIONS[id].name : null; },
+    hasGold: (n) => run.gold >= n,
     upgradeRandom: () => {
       const rng = runRng(run);
       const options = run.deck.filter((c) => !c.up && CARDS[c.id].rarity !== 'curse');
