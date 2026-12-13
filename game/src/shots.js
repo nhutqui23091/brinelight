@@ -137,14 +137,14 @@ export function playScene(app, scene, seed) {
     }
     stillFloats(app, landed);
   } else if (scene === 'boss') {
-    // The last fight: the first seed whose autopilot reaches Old Gloam alive, two rounds in.
+    // The last fight: the first seed whose autopilot reaches the Maelstrom Queen alive, a few rounds in.
     let run = null;
-    for (let s = seed; s < seed + 300 && !run; s += 1) {
-      const r = autoSail(createRun(s), 21);
-      if (!r.over && r.act === 2 && r.pos && r.pos.row === 9) run = r;
+    for (let s = seed; s < seed + 400 && !run; s += 1) {
+      const r = autoSail(createRun(s), 32);
+      if (!r.over && r.act === 3 && r.pos && r.pos.row === 9) run = r;
     }
     app.run = run ?? sailedRun(seed, 6);
-    const screen = app.go('combat', { kind: ROOM.boss, group: ['old_gloam'], options: { silent: true, noConfirm: true } });
+    const screen = app.go('combat', { kind: ROOM.boss, group: ['storm_queen'], options: { silent: true, noConfirm: true } });
     const c = screen.combat;
     for (let turn = 0; turn < 3 && !c.over; turn += 1) {
       for (let i = 0; i < 4 && playOneCard(c); i += 1);

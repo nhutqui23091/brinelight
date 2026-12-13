@@ -34,7 +34,7 @@ export function renderTitle(app) {
           <div>${icon('wave')}<span><b>Surge</b> and <b>Ebb</b> move the Tide from 0 to 6.</span></div>
           <div>${icon('attack')}<span><b>High Tide</b> (4+): your attacks hit 2 harder.</span></div>
           <div>${icon('block')}<span><b>Low Tide</b> (2-): your Block grows by 2.</span></div>
-          <div>${icon('map')}<span>Chart a course through 2 acts and put out the dark.</span></div>
+          <div>${icon('map')}<span>Chart a course through 3 acts and break the storm.</span></div>
         </div>
       </div>
       <div class="title-keeper">${keeperSvg()}</div>

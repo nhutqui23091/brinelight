@@ -166,3 +166,13 @@
 .sea-glint { position: absolute; right: 70px; top: 255px; width: 130px; height: 120px; background: repeating-linear-gradient(transparent 0 7px, rgba(255, 248, 220, .35) 7px 9px); mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%); -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%); }
 .battle.act-2 .sea-glint { opacity: .25; }
 .unit.keeper .portrait::after { content: ''; position: absolute; left: 30px; right: -20px; bottom: -6px; height: 26px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 200, 97, .35), transparent 70%); }
+
+/* Act 3, the Storm's Eye: a bruised violet sky, the moon behind storm cloud, lightning on the horizon. */
+.battle.act-3 .sea-sky { background: radial-gradient(ellipse at 40% 0%, #3a2c5c 0%, #1a1433 45%, #07060f 85%); }
+.battle.act-3 .sea-far { background: linear-gradient(#20193a, #0c0a1c 40%, #04030a); }
+.battle.act-3 .sea-moon { opacity: .5; filter: hue-rotate(220deg) blur(1px); }
+.battle.act-3 .sea-sky::after { content: ''; position: absolute; left: 62%; top: 60px; width: 60px; height: 170px; opacity: .55;
+  background: linear-gradient(170deg, transparent 45%, #fff5b0 47%, transparent 50%), linear-gradient(200deg, transparent 52%, #fff5b0 54%, transparent 57%);
+  filter: drop-shadow(0 0 8px #fff5b0); animation: strike 7s infinite; }
+@keyframes strike { 0%, 92%, 100% { opacity: 0; } 93% { opacity: .9; } 95% { opacity: .2; } 96% { opacity: .7; } }
+body.shot .battle.act-3 .sea-sky::after { opacity: .6; }

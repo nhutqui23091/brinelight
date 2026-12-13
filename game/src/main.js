@@ -4,6 +4,7 @@
 
 import { createRun, advanceAct, encounterFor, moveTo, syncCardUid } from './engine/run.js';
 import { ROOM } from './engine/map-gen.js';
+import { ACT_NAMES } from './data/enemies.js';
 import { clearRun, disableSaving, loadRun, saveRun } from './core/save.js';
 import { seedFromString } from './core/rng.js';
 import { initFx, banner } from './ui/fx.js';
@@ -88,7 +89,7 @@ const app = {
   afterBoss() {
     if (advanceAct(app.run)) {
       app.go('map');
-      banner(`Act ${app.run.act}: The Lightless Deep`, 'boss');
+      banner(`Act ${app.run.act}: ${ACT_NAMES[app.run.act]}`, 'boss');
     } else app.go('end');
   },
 

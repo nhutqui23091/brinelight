@@ -111,6 +111,39 @@ const ART = {
     ${Array.from({ length: 12 }, (_, i) => `<path d="M${40 + i * 11} ${143 + Math.sin(i / 11 * Math.PI) * 12} l5 10 l5 -10" fill="#e8e0c8"/>`).join('')}
     ${eyes(64, 136, 108, 10, '#7dfcff')}
     <circle cx="100" cy="96" r="7" fill="#7dfcff" opacity=".6"/></g>`,
+  petrel: (id) => `${defs(id, '#d6e4f0', '#3d5670')}${shadow(40)}
+    <g class="bob">
+    <path d="M100 96 Q60 50 14 64 Q50 70 66 96 Q80 112 100 112 Q120 112 134 96 Q150 70 186 64 Q140 50 100 96Z" fill="url(#g${id})" filter="url(#glow${id})"/>
+    <ellipse cx="100" cy="112" rx="18" ry="26" fill="url(#g${id})"/>
+    <path d="M100 92 l16 6 l-16 5Z" fill="#ffb347"/>
+    <path d="M90 136 l-6 16 M110 136 l6 16" stroke="#3d5670" stroke-width="4"/>
+    <path d="M30 150 l14 -22 l-4 14 l12 -2 l-16 24" fill="#ffe36b" opacity=".8"/>
+    ${eyes(94, 106, 100, 3.5, '#ff5a5a')}</g>`,
+  ray: (id) => `${defs(id, '#6fb6ff', '#1a2f6a')}${shadow(85)}
+    <g class="bob">
+    <path d="M100 60 Q150 70 190 120 Q150 120 120 140 L100 150 L80 140 Q50 120 10 120 Q50 70 100 60Z" fill="url(#g${id})" filter="url(#glow${id})"/>
+    <path d="M100 150 Q104 172 120 190" stroke="#1a2f6a" stroke-width="5" fill="none"/>
+    <path d="M60 104 l12 -10 l-2 10 l12 -8 M128 94 l12 10 l-12 -2 l10 10" stroke="#d6f4ff" stroke-width="3" fill="none" opacity=".8"/>
+    <circle cx="100" cy="104" r="10" fill="#d6f4ff" opacity=".35"/>
+    ${eyes(86, 114, 86, 5, '#e8fbff')}</g>`,
+  hulk: (id) => `${defs(id, '#8a7a5a', '#2a2014')}${shadow(85)}
+    <g class="bob">
+    <path d="M20 120 L180 120 L160 176 L40 176Z" fill="url(#g${id})" filter="url(#glow${id})"/>
+    <path d="M30 136 H170 M36 152 H164" stroke="#1a140c" stroke-width="3"/>
+    <path d="M100 120 V28 M100 36 L150 60 L100 84 M100 44 L60 64 L100 86" stroke="#4a3d2a" stroke-width="5" fill="none"/>
+    <path d="M100 36 L148 60 L100 82Z M100 46 L62 64 L100 84Z" fill="#c9c1a8" opacity=".35"/>
+    <circle cx="60" cy="140" r="7" fill="#0d0a06"/><circle cx="100" cy="140" r="7" fill="#0d0a06"/><circle cx="140" cy="140" r="7" fill="#0d0a06"/>
+    ${[44, 76, 128, 156].map((x) => `<path d="M${x} 176 q4 10 0 16" stroke="#5c7a52" stroke-width="4" fill="none"/>`).join('')}
+    ${eyes(84, 116, 102, 6, '#7dffb5')}</g>`,
+  queen: (id) => `${defs(id, '#9fd0ff', '#1b1d4a')}${shadow(95)}
+    <g class="bob">
+    ${[0, 1, 2, 3].map((i) => `<path d="M100 186 Q${40 - i * 8} ${150 - i * 10} ${100} ${120 - i * 14} Q${160 + i * 8} ${100 - i * 10} 100 ${84 - i * 12}" stroke="url(#g${id})" stroke-width="${12 - i * 2}" fill="none" opacity="${0.9 - i * 0.15}" filter="url(#glow${id})"/>`).join('')}
+    <ellipse cx="100" cy="74" rx="30" ry="34" fill="url(#g${id})" filter="url(#glow${id})"/>
+    <path d="M68 48 L76 18 L88 40 L100 10 L112 40 L124 18 L132 48Z" fill="#ffd36b" stroke="#8a6a1a" stroke-width="2"/>
+    <circle cx="100" cy="30" r="5" fill="#7dfcff"/>
+    <path d="M70 80 Q40 120 30 96 M130 80 Q160 120 170 96" stroke="#9fd0ff" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M26 90 l8 -18 l-2 12 l10 -4 l-10 20" fill="#ffe36b"/>
+    ${eyes(88, 112, 74, 6, '#ffffff')}</g>`,
 };
 
 let seq = 0;

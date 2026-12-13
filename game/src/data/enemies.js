@@ -128,6 +128,49 @@ export const ENEMIES = {
     },
     pattern: (e, turn) => ['undertow', 'swallow', 'spawn', 'gloom', 'maw', 'abyss', 'swallow'][turn % 7],
   },
+
+  // ---------- Act 3: The Storm's Eye ----------
+  storm_petrel: {
+    name: 'Storm Petrel', hp: [20, 24], art: 'petrel',
+    moves: {
+      peck: { intent: 'attack', dmg: 3, hits: 3 },
+      dive: { intent: 'attack', dmg: 11 },
+      gust: { intent: 'debuff', apply: [{ to: 'player', status: 'brittle', n: 2 }] },
+    },
+    pattern: (e, turn, rng) => (turn === 0 ? 'peck' : rng.pick(['peck', 'dive', 'gust'])),
+  },
+  thunder_ray: {
+    name: 'Thunder Ray', hp: [44, 48], art: 'ray',
+    moves: {
+      ripple: { intent: 'attack_debuff', dmg: 8, apply: [{ to: 'player', status: 'soaked', n: 2 }] },
+      charge: { intent: 'charge', block: 10 },
+      discharge: { intent: 'attack', dmg: 21 },
+    },
+    pattern: (e, turn) => ['ripple', 'charge', 'discharge'][turn % 3],
+  },
+  // elite
+  wreck_hulk: {
+    name: 'The Wreck That Walks', hp: [92, 98], art: 'hulk', elite: true, startStatus: { barnacles: 4 },
+    moves: {
+      broadside: { intent: 'attack', dmg: 8, hits: 2 },
+      ram: { intent: 'attack', dmg: 19 },
+      caulk: { intent: 'defend_buff', block: 18, apply: [{ to: 'self', status: 'swell', n: 2 }] },
+      crows: { intent: 'summon', summon: 'storm_petrel', count: 1 },
+    },
+    pattern: (e, turn) => ['broadside', 'crows', 'ram', 'caulk'][turn % 4],
+  },
+  // the last boss
+  storm_queen: {
+    name: 'The Maelstrom Queen', hp: [250, 250], art: 'queen', boss: true,
+    moves: {
+      drown: { intent: 'attack_debuff', dmg: 11, apply: [{ to: 'player', status: 'brine', n: 5 }] },
+      tempest: { intent: 'attack', dmg: 6, hits: 4 },
+      call: { intent: 'summon', summon: 'storm_petrel', count: 2 },
+      eye: { intent: 'defend_buff', block: 22, apply: [{ to: 'self', status: 'swell', n: 3 }] },
+      lightning: { intent: 'attack', dmg: 25 },
+    },
+    pattern: (e, turn) => ['drown', 'tempest', 'call', 'eye', 'lightning', 'tempest'][turn % 6],
+  },
 };
 
 /** Encounter tables: lists of enemy groups, by act and room kind. */
@@ -144,7 +187,18 @@ export const ENCOUNTERS = {
     elite: [['twin_lamprey'], ['coral_golem', 'ink_shade'], ['barnacle_knight', 'static_siren']],
     boss: [['old_gloam']],
   },
+  3: {
+    easy: [['storm_petrel', 'storm_petrel'], ['thunder_ray']],
+    normal: [['thunder_ray', 'storm_petrel'], ['drowned_sailor', 'storm_petrel'], ['angler', 'storm_petrel'], ['coral_golem', 'brinewisp'], ['thunder_ray', 'ink_shade']],
+    elite: [['wreck_hulk'], ['twin_lamprey', 'storm_petrel'], ['thunder_ray', 'thunder_ray']],
+    boss: [['storm_queen']],
+  },
 };
 
-export const ACT_NAMES = { 1: 'The Shallows', 2: 'The Lightless Deep' };
-export const ACT_COUNT = 2;
+export const ACT_NAMES = { 1: 'The Shallows', 2: 'The Lightless Deep', 3: "The Storm's Eye" };
+export const ACT_COUNT = 3;
+export const ACT_BLURBS = {
+  1: 'Bring the lantern through the fog-choked shallows to the drowned bell tower.',
+  2: 'Below the bell, the sea has no floor. Something vast waits in the dark.',
+  3: 'Old Gloam was only the dark. Past it, the storm that drowned the coast still turns.',
+};

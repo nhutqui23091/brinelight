@@ -26,14 +26,14 @@ export function renderEnd(app) {
     const top = stacks.find((st) => st.card.id === c.id && !!st.card.up === !!c.up);
     if (top) top.count += 1; else stacks.push({ card: c, count: 1 });
   }
-  const acts = [1, 2].map((a) => run.route.filter((r) => r.act === a));
+  const acts = [1, 2, 3].map((a) => run.route.filter((r) => r.act === a));
   app.screenEl.innerHTML = `
     <div class="end-screen ${won ? 'won' : 'lost'}">
       <div class="sea-sky"></div><div class="sea-moon ${won ? 'big' : 'dim'}"></div><div class="sea-far"></div>
       <div class="end-left">
         <div class="end-title">${won ? 'The Light Endures' : 'The Lantern Gutters Out'}</div>
         <div class="end-storm">Storm ${storm} · ${STORMS[storm].name}${won && storm < STORM_MAX ? ` <b>— Storm ${storm + 1} unlocked</b>` : ''}</div>
-        <div class="end-sub">${won ? 'Old Gloam sinks into the dark below the dark. Dawn finds the lighthouse burning.' : `Lost on floor ${run.stats.floors}, in ${ACT_NAMES[run.act]}. The sea keeps what it takes.`}</div>
+        <div class="end-sub">${won ? 'The Maelstrom Queen unravels into rain. The storm breaks, and dawn finds the lighthouse burning.' : `Lost on floor ${run.stats.floors}, in ${ACT_NAMES[run.act]}. The sea keeps what it takes.`}</div>
         <div class="end-route">
           ${acts.map((list, i) => list.length ? `<div class="route-act"><span class="ra-name">Act ${i + 1}</span>${list.map((r) => `<span class="ra-room k-${r.kind}">${icon(r.kind)}</span>`).join('<i></i>')}${won || i + 1 < run.act ? '<span class="ra-flag">✓</span>' : '<span class="ra-flag lost">✕</span>'}</div>` : '').join('')}
         </div>

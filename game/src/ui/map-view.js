@@ -1,7 +1,7 @@
 // The sea chart: the act's rooms drawn as an inked chart, currents between them, the route sailed
 // in lantern-gold, and the rooms you can sail to next glowing. Click one (or press 1-4) to go.
 
-import { ACT_NAMES, ENEMIES, ENCOUNTERS } from '../data/enemies.js';
+import { ACT_NAMES, ACT_BLURBS, ENEMIES, ENCOUNTERS } from '../data/enemies.js';
 import { MAP_ROWS, ROOM } from '../engine/map-gen.js';
 import { nextChoices } from '../engine/run.js';
 import { enemySvg } from '../art/enemy-art.js';
@@ -86,7 +86,7 @@ export function renderMap(app) {
       <div class="map-side left">
         <div class="act-title">Act ${run.act}</div>
         <div class="act-name">${ACT_NAMES[run.act]}</div>
-        <p class="act-blurb">${run.act === 1 ? 'Bring the lantern through the fog-choked shallows to the drowned bell tower.' : 'Below the bell, the sea has no floor. Something vast waits in the dark.'}</p>
+        <p class="act-blurb">${ACT_BLURBS[run.act]}</p>
         <div class="map-prompt">${choices.length ? 'Choose your heading' : 'The way is shut'}</div>
         <div class="map-progress">Floor ${run.pos ? run.pos.row + 1 : 0} of ${MAP_ROWS + 1}</div>
       </div>
