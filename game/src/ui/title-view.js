@@ -43,6 +43,7 @@ export function renderTitle(app) {
         <div class="title-buttons">
           ${hasSave ? '<button class="btn primary" data-continue>Continue voyage <small>(C)</small></button>' : ''}
           <button class="btn ${hasSave ? 'ghost' : 'primary'}" data-new>New voyage <small>(N)</small></button>
+          <button class="btn ghost codex-btn" data-codex>Compendium <small>(K)</small></button>
         </div>
         <div class="storm-picker" data-tip="Storm levels: win a voyage to unlock the next, up to Storm 5. Each adds one rule to the ones below it. ← → to change.">${stormPicker()}</div>
         <div class="primer">
@@ -53,13 +54,14 @@ export function renderTitle(app) {
         </div>
       </div>
       <div class="hero-pick">${heroPicker()}</div>
-      <div class="title-foot">Mouse: drag cards onto foes · Keys: 1-0 pick a card, Enter play, E end turn, Q W R potions, D deck, M chart, S sound</div>
+      <div class="title-foot">Mouse: drag cards onto foes · Keys: 1-0 pick a card, Enter play, E end turn, Q W R potions, D deck, M chart, K compendium, S sound</div>
     </div>`;
   app.screenEl.onpointerdown = (ev) => {
     const tab = ev.target.closest('[data-hero]');
     if (tab) { app.hero = tab.dataset.hero; redrawHero(); return; }
     const arrow = ev.target.closest('[data-storm]');
     if (arrow && !arrow.disabled) { app.storm += Number(arrow.dataset.storm); redrawStorm(); return; }
+    if (ev.target.closest('[data-codex]')) return app.go('codex');
     if (ev.target.closest('[data-new]')) app.newRun();
     else if (ev.target.closest('[data-continue]')) app.continueRun();
   };
@@ -67,6 +69,7 @@ export function renderTitle(app) {
     if (ev.key === 'h' || ev.key === 'H') { app.hero = HERO_IDS[(HERO_IDS.indexOf(app.hero) + 1) % HERO_IDS.length]; redrawHero(); return; }
     if (ev.key === 'ArrowLeft' && app.storm > 0) { app.storm -= 1; redrawStorm(); return; }
     if (ev.key === 'ArrowRight' && app.storm < unlocked) { app.storm += 1; redrawStorm(); return; }
+    if (ev.key === 'k' || ev.key === 'K') return app.go('codex');
     if (ev.key === 'n' || ev.key === 'N') app.newRun();
     else if ((ev.key === 'c' || ev.key === 'C' || ev.key === 'Enter') && hasSave) app.continueRun();
     else if (ev.key === 'Enter') app.newRun();

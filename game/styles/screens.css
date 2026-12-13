@@ -176,3 +176,50 @@
 .hero-relic b { color: #ffe2a0; font-weight: normal; }
 .hero-hint { margin-top: 6px; font-size: 11px; color: #5f7f8c; }
 .hero-tab { font-size: 13px; padding: 6px 2px; }
+
+/* Compendium */
+.codex { position: absolute; inset: 0; display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 0%, #17394a 0%, #0a1820 60%, #060e14 100%); }
+.codex-head { display: flex; align-items: center; gap: 24px; padding: 18px 32px 12px; border-bottom: 1px solid rgba(201, 162, 74, .35); }
+.codex-title { font-family: var(--serif); font-size: 34px; color: var(--lamp); line-height: 1; }
+.codex-title small { display: block; font-family: var(--sans); font-size: 13px; color: #9fbfcc; margin-top: 6px; font-style: italic; }
+.codex-tabs { display: flex; gap: 8px; margin-left: auto; }
+.codex-tab { border: 2px solid #35566a; background: #10222c; color: #cfe6ef; padding: 8px 16px; border-radius: 10px; font-family: var(--serif); font-size: 17px; }
+.codex-tab i { font-style: normal; font-size: 12px; color: #7f9fae; margin-right: 6px; }
+.codex-tab.on { border-color: #ffe2a0; background: linear-gradient(#e8a54a, #a8641c); color: #2a1404; }
+.codex-tab.on i { color: #5a3008; }
+.codex-back { padding: 8px 18px; font-size: 16px; }
+.codex-body { flex: 1; overflow-y: auto; padding: 12px 32px 24px; scrollbar-color: #c9a24a #0a1820; }
+.codex-sub { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.codex-chip { border: 1px solid #35566a; background: #0f1e26; color: #cfe6ef; padding: 5px 14px; border-radius: 16px; font-size: 14px; }
+.codex-chip.on { border-color: #ffd27a; color: #ffe2a0; background: #2a2a1c; }
+.codex-chip.up { margin-left: 12px; }
+.codex-count { margin-left: auto; color: #8fb0bd; font-size: 13px; }
+.codex-grid.cards { display: flex; flex-wrap: wrap; gap: 0; padding: 30px 20px 0; }
+.codex-grid.cards .card.mini { margin: -40px -26px -36px; }
+.codex-grid.cards .card.mini:hover { transform: scale(.9); z-index: 5; }
+.codex-grid.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.codex-tile { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: rgba(16, 34, 44, .85); border: 1px solid #2c4a5a; }
+.codex-tile.r-uncommon { border-color: #4f86a8; }
+.codex-tile.r-rare { border-color: #c9a24a; box-shadow: 0 0 12px rgba(255, 210, 122, .18); }
+.codex-tile.r-starter { border-color: #8a6fc0; }
+.codex-tile b { display: block; font-family: var(--serif); color: #ffe6b0; font-size: 17px; }
+.codex-tile em { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #7f9fae; font-style: normal; margin: 2px 0 4px; }
+.codex-tile p { margin: 0; color: #d6e8ee; font-size: 14px; line-height: 1.35; }
+.relic.big { width: 48px; height: 48px; flex: none; }
+.relic.big .ico { width: 30px; height: 30px; }
+.codex-potion { width: 48px; height: 56px; flex: none; display: grid; place-items: center; }
+.codex-potion svg { width: 44px; height: 54px; }
+.codex-grid.foes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.codex-foe { display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(16, 34, 44, .85); border: 1px solid #2c4a5a; }
+.codex-foe.elite { border-color: #c98a4a; }
+.codex-foe.boss { border-color: #e05a4a; box-shadow: 0 0 14px rgba(224, 90, 74, .25); }
+.codex-foe-art { width: 96px; height: 96px; flex: none; border-radius: 10px; background: radial-gradient(#22485a, #0b1a22); }
+.codex-foe-art svg { width: 96px; height: 96px; }
+.codex-foe b { display: block; font-family: var(--serif); color: #ffe6b0; font-size: 17px; }
+.codex-foe em { display: block; font-size: 11px; color: #8fb0bd; font-style: normal; margin: 2px 0 4px; }
+.codex-foe ul { margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: #d6e8ee; line-height: 1.4; }
+.codex-foe li b { display: inline; font-family: var(--sans); font-size: 12.5px; color: #ffd27a; }
+.title-buttons { gap: 12px; }
+.title-buttons .btn { white-space: nowrap; padding: 14px 22px; }
+.title-buttons .btn.codex-btn { font-size: 18px; padding: 14px 18px; }
+.codex-grid.cards { justify-content: center; }

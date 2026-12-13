@@ -27,6 +27,7 @@ The deck is built around one gauge, **the Tide** (0 to 6):
 - Every hand card previews its hit on each enemy's HP bar before you play it, and marks it LETHAL when it kills.
 - **Storm levels 0–5**: win a voyage to unlock the next. Each adds a rule (tougher foes, buffed elites and bosses, weaker campfires, a starting curse, less max HP); the end screen shows the Storm you beat.
 - Statuses: Swell, Barnacles, Soaked, Brittle and Brine.
+- A **Compendium** (`K` on the title screen) lists every card (filter by hero, flip to the upgraded side with `U`), keepsake, potion and creature, with each creature's act, HP and moves.
 - The run is saved in the browser between visits.
 
 ## Controls
@@ -52,6 +53,7 @@ node tools/capture.mjs   # retakes screenshots/ (serve on port 8137 first)
 Node.js 22.18 or later. The game itself is `game/index.html` and its ES modules:
 
 - `game/src/engine/`: the rules, with no DOM (`combat.js`, `run.js`, `map-gen.js`, `statuses.js`, `autopilot.js`)
+- `game/src/ui/codex-view.js`: the Compendium
 - `game/src/data/`: cards, enemies, keepsakes, potions, Storm levels and events
 - `game/src/ui/`: one view per screen, the card face, the HUD, effects and overlays
 - `game/src/art/`, `game/src/audio/`: the drawn-in-code creatures and glyphs, the synthesised sounds

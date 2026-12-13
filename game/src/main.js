@@ -16,6 +16,7 @@ import { renderReward } from './ui/reward-view.js';
 import { renderShop } from './ui/shop-view.js';
 import { renderRest } from './ui/rest-view.js';
 import { renderEvent, renderTreasure } from './ui/event-view.js';
+import { renderCodex } from './ui/codex-view.js';
 import { renderTitle } from './ui/title-view.js';
 import { renderEnd } from './ui/end-view.js';
 import { sfx, startDrone, toggleMute } from './audio/sfx.js';
@@ -67,6 +68,7 @@ const app = {
       case 'event': return renderEvent(app);
       case 'treasure': return renderTreasure(app);
       case 'end': return renderEnd(app);
+      case 'codex': return renderCodex(app);
       default: return renderTitle(app);
     }
   },
