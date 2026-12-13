@@ -23,7 +23,7 @@ export function renderTitle(app) {
     const h = HEROES[app.hero];
     return `<div class="title-keeper">${heroSvg(app.hero)}</div>
       <div class="hero-card">
-        <div class="hero-tabs">${HERO_IDS.map((id) => `<button class="hero-tab ${id === app.hero ? 'on' : ''}" data-hero="${id}">${HEROES[id].name}</button>`).join('')}</div>
+        <div class="hero-tabs">${HERO_IDS.map((id) => `<button class="hero-tab ${id === app.hero ? 'on' : ''}" data-hero="${id}">${HEROES[id].name.replace('The ', '')}</button>`).join('')}</div>
         <div class="hero-title">${h.title} · ${h.hp} HP</div>
         <div class="hero-blurb">${h.blurb}</div>
         <div class="hero-relic">Starts with <b>${RELICS[h.relic].name}</b>: ${RELICS[h.relic].text}</div>

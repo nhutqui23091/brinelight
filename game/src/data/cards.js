@@ -378,6 +378,61 @@ export const CARDS = {
     play: (ctx) => ctx.enemies().forEach((e) => ctx.apply(e, 'brine', ctx.status(e, 'brine'))),
   },
 
+  // ---------- the Whaler's own cards ----------
+  twin_tines: {
+    name: 'Twin Tines', type: 'attack', cost: 1, rarity: 'starter', hero: 'whaler', target: 'enemy', art: 'harpoon',
+    base: { dmg: 3 }, up: { dmg: 5 },
+    text: 'Deal {dmg} damage twice.',
+    preview: (s, v) => ({ dmg: v.dmg, hits: 2 }),
+    play: (ctx, c) => { ctx.hit(ctx.target, c.v.dmg); ctx.hit(ctx.target, c.v.dmg); },
+  },
+  gaff_hook: {
+    name: 'Gaff Hook', type: 'attack', cost: 1, rarity: 'starter', hero: 'whaler', target: 'enemy', art: 'anchor',
+    base: { dmg: 6, s: 1 }, up: { dmg: 8, s: 2 },
+    text: 'Deal {dmg} damage. Apply {s} Brittle.',
+    play: (ctx, c) => { ctx.hit(ctx.target, c.v.dmg); ctx.apply(ctx.target, 'brittle', c.v.s); },
+  },
+  flurry: {
+    name: 'Flurry of Tines', type: 'attack', cost: 1, rarity: 'common', hero: 'whaler', target: 'enemy', art: 'drops',
+    base: { dmg: 2 }, up: { dmg: 3 },
+    text: 'Deal {dmg} damage 3 times.',
+    preview: (s, v) => ({ dmg: v.dmg, hits: 3 }),
+    play: (ctx, c) => { for (let i = 0; i < 3; i += 1) ctx.hit(ctx.target, c.v.dmg); },
+  },
+  war_chant: {
+    name: 'Sea Shanty', type: 'skill', cost: 1, rarity: 'common', hero: 'whaler', target: 'self', art: 'bell',
+    base: { block: 5, n: 1 }, up: { block: 7, n: 1 },
+    text: 'Gain {block} Block. Gain {n} Swell.',
+    play: (ctx, c) => { ctx.block(c.v.block); ctx.apply(ctx.player, 'swell', c.v.n); },
+  },
+  barrage: {
+    name: 'Harpoon Barrage', type: 'attack', cost: 2, rarity: 'uncommon', hero: 'whaler', target: 'enemy', art: 'harpoon',
+    base: { dmg: 3 }, up: { dmg: 4 },
+    text: 'Deal {dmg} damage 4 times.',
+    preview: (s, v) => ({ dmg: v.dmg, hits: 4 }),
+    play: (ctx, c) => { for (let i = 0; i < 4; i += 1) ctx.hit(ctx.target, c.v.dmg); },
+  },
+  rising_fury: {
+    name: 'Rising Fury', type: 'power', cost: 1, rarity: 'uncommon', hero: 'whaler', target: 'self', art: 'rise', costUp: 0,
+    base: { n: 1 }, up: { n: 1 },
+    text: 'At the start of your turn, gain {n} Swell.',
+    play: (ctx, c) => ctx.addPower('fury', c.v.n),
+  },
+  killing_blow: {
+    name: 'Killing Blow', type: 'attack', cost: 3, rarity: 'rare', hero: 'whaler', target: 'enemy', art: 'tooth',
+    base: { dmg: 20 }, up: { dmg: 27 },
+    text: 'Deal {dmg} damage. Costs 1 less for each attack played this turn.',
+    costFn: (combat, base) => Math.max(0, base - combat.attacksThisTurn),
+    play: (ctx, c) => ctx.hit(ctx.target, c.v.dmg),
+  },
+  whirling_harpoon: {
+    name: 'Whirling Harpoon', type: 'attack', cost: 2, rarity: 'rare', hero: 'whaler', target: 'all', art: 'spiral',
+    base: { dmg: 5 }, up: { dmg: 7 },
+    text: 'Deal {dmg} damage to ALL enemies twice.',
+    preview: (s, v) => ({ dmg: v.dmg, hits: 2 }),
+    play: (ctx, c) => { ctx.hitAll(c.v.dmg); ctx.hitAll(c.v.dmg); },
+  },
+
   // ---------- curse (from events) ----------
   waterlogged: {
     name: 'Waterlogged', type: 'curse', cost: -1, rarity: 'curse', target: 'none', art: 'drop', unplayable: true,

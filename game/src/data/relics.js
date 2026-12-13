@@ -12,6 +12,11 @@ export const RELICS = {
     text: 'At the start of each combat, apply 3 Brine to ALL enemies.',
     combatStart: (ctx) => ctx.enemies().forEach((e) => ctx.apply(e, 'brine', 3)),
   },
+  whalebone_charm: {
+    name: 'Whalebone Charm', glyph: 'tooth', rarity: 'starter',
+    text: 'At the start of each combat, gain 1 Swell.',
+    combatStart: (ctx) => ctx.apply(ctx.player, 'swell', 1),
+  },
   brass_compass: {
     name: 'Brass Compass', glyph: 'compass', rarity: 'common',
     text: 'At the start of each combat, Surge 1.',

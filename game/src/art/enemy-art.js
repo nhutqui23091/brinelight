@@ -206,7 +206,33 @@ export function diverSvg(className = '') {
 </svg>`;
 }
 
+/** The Old Whaler: knit cap, grey beard, oilskin, a long barbed harpoon over one shoulder. */
+export function whalerSvg(className = '') {
+  return `<svg class="${className}" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="oilskin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f4f5c"/><stop offset="1" stop-color="#1b252e"/></linearGradient>
+  </defs>
+  <ellipse cx="96" cy="210" rx="58" ry="8" fill="#000" opacity=".35"/>
+  <path d="M40 200 L170 20" stroke="#8a6a3a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M170 20 l-4 22 l-6 -10 l-10 6Z" fill="#d6dde0"/>
+  <path d="M160 34 l-14 -2" stroke="#d6dde0" stroke-width="3"/>
+  <path d="M54 112 Q54 88 96 86 Q138 88 138 112 L146 206 H46Z" fill="url(#oilskin)"/>
+  <path d="M96 94 V206" stroke="#0e151b" stroke-width="3"/>
+  <path d="M60 130 Q50 150 70 160" stroke="#2e3c47" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <path d="M134 116 Q152 100 148 80" stroke="#2e3c47" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <circle cx="96" cy="62" r="22" fill="#e8b892"/>
+  <path d="M74 66 Q76 100 96 104 Q116 100 118 66 Q108 80 96 80 Q84 80 74 66Z" fill="#d9d4cc"/>
+  <path d="M86 84 Q96 90 106 84" stroke="#8a7e70" stroke-width="2" fill="none"/>
+  <path d="M72 54 Q72 26 96 26 Q120 26 120 54Z" fill="#b5322a"/>
+  <rect x="70" y="50" width="52" height="9" rx="4" fill="#8c231c"/>
+  <circle cx="96" cy="24" r="6" fill="#d9d4cc"/>
+  <path d="M86 66 h6 M100 66 h6" stroke="#2a1a10" stroke-width="3" stroke-linecap="round"/>
+</svg>`;
+}
+
 /** The portrait of whichever hero is sailing. */
 export function heroSvg(hero, className = '') {
-  return hero === 'diver' ? diverSvg(className) : keeperSvg(className);
+  if (hero === 'diver') return diverSvg(className);
+  if (hero === 'whaler') return whalerSvg(className);
+  return keeperSvg(className);
 }

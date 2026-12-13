@@ -175,3 +175,4 @@
 .hero-relic { font-size: 12px; color: var(--ink-dim); line-height: 1.35; }
 .hero-relic b { color: #ffe2a0; font-weight: normal; }
 .hero-hint { margin-top: 6px; font-size: 11px; color: #5f7f8c; }
+.hero-tab { font-size: 13px; padding: 6px 2px; }

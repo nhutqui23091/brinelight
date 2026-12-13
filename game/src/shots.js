@@ -15,9 +15,9 @@ function sailedRun(seed, floors) {
 }
 
 /** The first seed from `seed` whose autopilot run is won: the victory screen shows a real win. */
-function winningRun(seed) {
-  for (let s = seed; s < seed + 200; s += 1) {
-    const run = autoSail(createRun(s));
+function winningRun(seed, hero = 'keeper') {
+  for (let s = seed; s < seed + 300; s += 1) {
+    const run = autoSail(createRun(s, 0, hero));
     if (run.won) return run;
   }
   return autoSail(createRun(seed));
@@ -165,7 +165,7 @@ export function playScene(app, scene, seed) {
     app.run = sailedRun(seed, 5);
     app.go('reward', { kind: ROOM.elite });
   } else if (scene === 'victory') {
-    app.run = winningRun(seed);
+    app.run = winningRun(seed, 'whaler');
     app.go('end');
   } else if (scene === 'title') {
     app.go('title');
