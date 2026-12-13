@@ -1,16 +1,14 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Brinelight — hand-in program for the make.fun roguelike deckbuilder bounty (Node 22+, standard library only).
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// The game lives in game/: plain static files (index.html, ES modules under game/src, CSS under game/styles),
+// with every picture drawn as SVG in code and every sound synthesised with Web Audio, so it runs offline from
+// disk with no library and no network request. This program copies game/ and the screenshots/ that
+// tools/capture.mjs takes into the output folder, checks that the pieces Brinelight cannot start without are
+// there, and writes dossier.json with the vendored make.fun library.
+//
+//   node serve.ts                                   play it at http://localhost:8080
+//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   build the hand-in locally
+//   node tools/selftest.mjs 50                      let the autopilot play 50 seeded runs
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
@@ -21,6 +19,26 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Brinelight's entry module and its five style sheets: index.html links each one, so a missing file means a
+// blank stage in the judge's browser. Say so loudly here instead of handing in a page that cannot start.
+const brinelightCore = [
+  'index.html',
+  'src/main.js',
+  'src/engine/combat.js',
+  'src/engine/run.js',
+  'src/data/cards.js',
+  'styles/base.css',
+  'styles/cards.css',
+  'styles/combat.css',
+  'styles/map.css',
+  'styles/screens.css',
+];
+const missingCore = brinelightCore.filter((rel) => !existsSync(join(here, 'game', rel)));
+if (missingCore.length > 0) {
+  console.error(`main.ts: Brinelight is missing ${missingCore.map((rel) => `game/${rel}`).join(', ')}`);
+  process.exitCode = 1;
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -43,6 +61,8 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  const shotNames = readdirSync(join(out, 'screenshots')).filter((name) => !name.startsWith('.')).sort();
+  console.log(`main.ts: Brinelight handed in to ${out} with ${shotNames.length} screenshots (cover: ${shotNames[0] ?? 'none'})`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
