@@ -177,3 +177,24 @@
 @keyframes strike { 0%, 92%, 100% { opacity: 0; } 93% { opacity: .9; } 95% { opacity: .2; } 96% { opacity: .7; } }
 body.shot .battle.act-3 .sea-sky::after { opacity: .6; }
 .energy-orb { z-index: 30; }
+
+/* Incoming damage: the intents summed against your Block. */
+.incoming { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 18px; font-size: 15px; color: #e6f2f6; white-space: nowrap;
+  background: rgba(8, 20, 28, .82); border: 1px solid rgba(255, 210, 122, .45); box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+.incoming .ico, .incoming svg { width: 18px; height: 18px; flex: none; }
+.incoming i { width: 1px; height: 16px; background: rgba(255, 255, 255, .2); }
+.incoming b { font-family: var(--serif); font-size: 18px; color: #fff3c8; }
+.incoming .inc-ok { color: #7dff9b; font-family: var(--sans); font-size: 15px; }
+.incoming .inc-through { color: #ff8a7a; }
+.incoming .inc-lethal { color: #ff5a4a; font-family: var(--sans); font-size: 13px; letter-spacing: 1px; }
+.incoming .inc-brine { color: #c9a8ff; font-size: 13px; }
+.incoming.safe { border-color: rgba(125, 255, 155, .55); }
+.incoming.hurt { border-color: rgba(255, 138, 122, .6); }
+.incoming.deadly { border-color: #ff5a4a; box-shadow: 0 0 16px rgba(255, 90, 74, .5); animation: incPulse 1.2s ease-in-out infinite; }
+.incoming.calm { color: #9fbfcc; border-color: rgba(159, 191, 204, .35); }
+@keyframes incPulse { 50% { box-shadow: 0 0 26px rgba(255, 90, 74, .8); } }
+body.shot .incoming.deadly { animation: none; }
+.incoming { left: 132px; transform: none; flex-wrap: wrap; row-gap: 2px; max-width: 400px; padding: 6px 14px; }
+.incoming .inc-brine { flex-basis: 100%; text-align: center; }
+.incoming { top: 10px; flex-wrap: nowrap; max-width: none; width: max-content; }
+.incoming .inc-brine { flex-basis: auto; }

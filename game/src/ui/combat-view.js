@@ -133,6 +133,23 @@ export class CombatScreen {
     </div>`;
   }
 
+  /** What the foes' intents add up to this turn, against the Block you hold: the number that matters. */
+  incomingHtml() {
+    const c = this.combat;
+    if (c.phase !== 'player' || c.over) return '';
+    const incoming = c.living().reduce((sum, e) => { const i = c.intentOf(e); return sum + i.dmg * i.hits; }, 0);
+    const brine = c.player.status.brine ?? 0;
+    const block = c.player.block;
+    const through = Math.max(0, incoming - block);
+    const brineNote = brine ? `<span class="inc-brine">+${brine} Brine</span>` : '';
+    if (!incoming) return `<div class="incoming calm" data-tip="No foe attacks this turn.">${icon('shield')}<span>No attacks incoming</span>${brineNote}</div>`;
+    const state = through === 0 ? 'safe' : through >= c.player.hp ? 'deadly' : 'hurt';
+    const verdict = through === 0 ? '<b class="inc-ok">all blocked</b>' : `<b class="inc-through">${through}</b> through${state === 'deadly' ? ' · <b class="inc-lethal">LETHAL</b>' : ''}`;
+    return `<div class="incoming ${state}" data-tip="Every attack the foes show, added up, against the Block you hold now. Block fades at the start of your next turn.">
+      ${intentIcon('attack')}<span>Incoming <b>${incoming}</b></span><i></i>${icon('block')}<span>Block <b>${block}</b></span><i></i><span>${verdict}</span>${brineNote}
+    </div>`;
+  }
+
   handHtml() {
     const hand = this.combat.hand;
     const n = hand.length;
@@ -161,6 +178,7 @@ export class CombatScreen {
       <div class="battle act-${this.run.act}">
         <div class="sea-sky"></div><div class="sea-moon"></div><div class="sea-far"></div><div class="sea-glint"></div><div class="sea-fog"></div><div class="sea-near"></div>
         ${tideGauge(c.tide)}
+        ${this.incomingHtml()}
         <div class="unit keeper" data-unit="player">
           <div class="portrait">${heroSvg(this.run.hero)}</div>
           ${hpBar(p)}

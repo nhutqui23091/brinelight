@@ -25,6 +25,7 @@ The deck is built around one gauge, **the Tide** (0 to 6):
 - **Three acts**: *The Shallows* (boss: the Drowned Bellringer), *The Lightless Deep* (boss: Old Gloam, the Lightless) and *The Storm's Eye* (boss: the Maelstrom Queen). Beat all three to end the run.
 - **74 cards** (attacks, skills, powers, a curse), **19 keepsakes**, **7 Bottled Tides** (potions, three belt slots, drunk for free on your turn), **17 creatures** (3 bosses) whose **intents** (attack, defend, buff, debuff, summon, charge) show a turn ahead with the damage they will really deal.
 - Every hand card previews its hit on each enemy's HP bar before you play it, and marks it LETHAL when it kills.
+- An **incoming** banner adds up every attack the foes show against the Block you hold, and says how much gets through (and when it would be lethal).
 - **Storm levels 0–5**: win a voyage to unlock the next. Each adds a rule (tougher foes, buffed elites and bosses, weaker campfires, a starting curse, less max HP); the end screen shows the Storm you beat.
 - Statuses: Swell, Barnacles, Soaked, Brittle and Brine.
 - A **Compendium** (`K` on the title screen) lists every card (filter by hero, flip to the upgraded side with `U`), keepsake, potion and creature, with each creature's act, HP and moves.
