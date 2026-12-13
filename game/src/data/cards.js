@@ -326,6 +326,59 @@ export const CARDS = {
     play: (ctx, c) => { ctx.energy(c.v.e); ctx.draw(c.v.d); },
   },
 
+  // ---------- the Keeper's own cards ----------
+  lamp_flare: {
+    name: 'Lamp Flare', type: 'attack', cost: 1, rarity: 'common', hero: 'keeper', target: 'enemy', art: 'lantern',
+    base: { dmg: 7, block: 4 }, up: { dmg: 10, block: 6 },
+    text: 'Deal {dmg} damage. If you Surged this turn, gain {block} Block.',
+    play: (ctx, c) => { ctx.hit(ctx.target, c.v.dmg); if (ctx.surgedThisTurn) ctx.block(c.v.block); },
+  },
+  night_watch: {
+    name: 'Night Watch', type: 'skill', cost: 1, rarity: 'common', hero: 'keeper', target: 'self', art: 'shield',
+    base: { block: 6, d: 1 }, up: { block: 9, d: 1 },
+    text: 'Gain {block} Block. High Tide: draw {d} card.',
+    play: (ctx, c) => { ctx.block(c.v.block); if (high(ctx)) ctx.draw(c.v.d); },
+  },
+  trim_the_wick: {
+    name: 'Trim the Wick', type: 'skill', cost: 0, rarity: 'common', hero: 'keeper', target: 'self', art: 'rise', exhaust: true,
+    base: { n: 2 }, up: { n: 3 },
+    text: 'Surge {n}. Exhaust.',
+    play: (ctx, c) => ctx.surge(c.v.n),
+  },
+  searchlight: {
+    name: 'Searchlight Sweep', type: 'attack', cost: 2, rarity: 'uncommon', hero: 'keeper', target: 'all', art: 'beam',
+    base: { dmg: 8, s: 1 }, up: { dmg: 11, s: 1 },
+    text: 'Deal {dmg} damage to ALL enemies. High Tide: apply {s} Brittle to ALL.',
+    play: (ctx, c) => { ctx.hitAll(c.v.dmg); if (high(ctx)) ctx.enemies().forEach((e) => ctx.apply(e, 'brittle', c.v.s)); },
+  },
+  storm_lantern: {
+    name: 'Storm Lantern', type: 'attack', cost: 1, rarity: 'uncommon', hero: 'keeper', target: 'enemy', art: 'storm',
+    base: { dmg: 5, k: 3 }, up: { dmg: 7, k: 4 },
+    text: 'Deal {dmg} damage, +{k} for each point of Tide above 3.',
+    preview: (s, v) => ({ dmg: v.dmg + v.k * Math.max(0, s.tide - 3), hits: 1 }),
+    play: (ctx, c) => ctx.hit(ctx.target, c.v.dmg + c.v.k * Math.max(0, ctx.tide - 3)),
+  },
+  keepers_resolve: {
+    name: "Keeper's Resolve", type: 'skill', cost: 1, rarity: 'uncommon', hero: 'keeper', target: 'self', art: 'bell',
+    base: { block: 7, n: 1 }, up: { block: 10, n: 1 },
+    text: 'Gain {block} Block. High Tide: gain {n} Swell.',
+    play: (ctx, c) => { ctx.block(c.v.block); if (high(ctx)) ctx.apply(ctx.player, 'swell', c.v.n); },
+  },
+  spring_crash: {
+    name: 'Spring Tide Crash', type: 'attack', cost: 2, rarity: 'rare', hero: 'keeper', target: 'enemy', art: 'wave',
+    base: { dmg: 14 }, up: { dmg: 19 },
+    text: 'Raise the Tide to 6. Deal {dmg} damage.',
+    preview: (s, v) => ({ dmg: v.dmg + (s.tide >= HIGH_TIDE ? 0 : 2), hits: 1 }),
+    play: (ctx, c) => { if (ctx.tide < 6) ctx.surge(6 - ctx.tide); ctx.hit(ctx.target, c.v.dmg); },
+  },
+  last_light: {
+    name: 'Last Light', type: 'attack', cost: 2, rarity: 'rare', hero: 'keeper', target: 'all', art: 'moon',
+    base: { k: 3 }, up: { k: 4 },
+    text: 'Deal {k} damage to ALL enemies for each point of Tide. The Tide falls to 0.',
+    preview: (s, v) => ({ dmg: v.k * s.tide, hits: 1 }),
+    play: (ctx, c) => { const t = ctx.tide; if (t > 0) ctx.hitAll(c.v.k * t); ctx.setTide(0); },
+  },
+
   // ---------- the Diver's own cards (only the Diver finds these) ----------
   spear_jab: {
     name: 'Spear Jab', type: 'attack', cost: 1, rarity: 'starter', hero: 'diver', target: 'enemy', art: 'harpoon',

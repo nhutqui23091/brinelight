@@ -4,8 +4,8 @@
     "query": "?shot=combat&seed=1"
   },
   {
-    "name": "2-map.jpg",
-    "query": "?shot=map&seed=3"
+    "name": "2-compendium.jpg",
+    "query": "?shot=codex&seed=4"
   },
   {
     "name": "3-boss.jpg",

@@ -41,7 +41,7 @@ export function renderCodex(app) {
 
   const cardsBody = () => {
     const ids = Object.keys(CARDS)
-      .filter((id) => state.filter === 'all' || (state.filter === 'shared' ? !CARDS[id].hero && CARDS[id].rarity !== 'starter' : (CARDS[id].hero ?? (CARDS[id].rarity === 'starter' ? 'keeper' : null)) === state.filter))
+      .filter((id) => state.filter === 'all' || (state.filter === 'shared' ? !CARDS[id].hero && CARDS[id].rarity !== 'starter' : (CARDS[id].hero === state.filter || (CARDS[id].rarity === 'starter' && HEROES[state.filter].deck.some((d) => (d.id ?? d) === id)))))
       .sort((a, b) => (TYPE_ORDER[CARDS[a].type] - TYPE_ORDER[CARDS[b].type]) || (RARITY_ORDER[CARDS[a].rarity] - RARITY_ORDER[CARDS[b].rarity]) || CARDS[a].name.localeCompare(CARDS[b].name));
     const filters = CARD_FILTERS.map(([id, label]) => `<button class="codex-chip ${state.filter === id ? 'on' : ''}" data-filter="${id}">${label}</button>`).join('');
     return `<div class="codex-sub">${filters}<button class="codex-chip up ${state.up ? 'on' : ''}" data-up>${state.up ? 'Upgraded' : 'Base'} <small>(U)</small></button><span class="codex-count">${ids.length} cards</span></div>

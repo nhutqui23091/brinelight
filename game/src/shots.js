@@ -167,6 +167,10 @@ export function playScene(app, scene, seed) {
   } else if (scene === 'victory') {
     app.run = winningRun(seed, 'whaler');
     app.go('end');
+  } else if (scene === 'codex') {
+    // The Compendium on its creatures page: every foe of the three acts, with its moves.
+    app.go('codex');
+    app.keyHandler({ key: String(seed), preventDefault() {} });
   } else if (scene === 'title') {
     app.go('title');
   }

@@ -176,3 +176,4 @@
   filter: drop-shadow(0 0 8px #fff5b0); animation: strike 7s infinite; }
 @keyframes strike { 0%, 92%, 100% { opacity: 0; } 93% { opacity: .9; } 95% { opacity: .2; } 96% { opacity: .7; } }
 body.shot .battle.act-3 .sea-sky::after { opacity: .6; }
+.energy-orb { z-index: 30; }
